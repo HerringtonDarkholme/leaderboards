@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CompilerBench: 13 implementations of 9 languages, 2026-12-31</title>
+<meta name="description" content="C (GCC) leads with 67.3. Speed, memory, startup, development loop, source size and disk, with 95% intervals from 1 rounds.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CompilerBench: 13 implementations of 9 languages, 2026-12-31">
+<meta property="og:description" content="C (GCC) leads with 67.3. Speed, memory, startup, development loop, source size and disk, with 95% intervals from 1 rounds.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f7f7f5; --card: #fff; --ink: #191919; --soft: #5f5f5f; --line: #e4e3df; --grid: #ececea; --mark: #257de0; --calm: #a9a8a3; --link: #1b64be;
+  --h0: #fff; --h1: #e8f2fe; --h2: #cce3fd; --h3: #9dc8f7; --h4: #6aabf1; --h5: #257de0; --h6: #1757ac; --h7: #0e3d7e;
+  --on-high: #fff; --on-low: #191919; --win: 37 125 224; --loss: 220 60 61;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme=light])) {
+    color-scheme: dark;
+    --page: #111; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #303030; --grid: #282828; --mark: #338ced; --calm: #6d6c68; --link: #84b9f3;
+    --h0: #191919; --h1: #14263b; --h2: #123055; --h3: #0f4a96; --h4: #1b64be; --h5: #338ced; --h6: #84b9f3; --h7: #cce3fd;
+    --on-high: #101010; --on-low: #efefef;
+  }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page: #111; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #303030; --grid: #282828; --mark: #338ced; --calm: #6d6c68; --link: #84b9f3;
+  --h0: #191919; --h1: #14263b; --h2: #123055; --h3: #0f4a96; --h4: #1b64be; --h5: #338ced; --h6: #84b9f3; --h7: #cce3fd;
+  --on-high: #101010; --on-low: #efefef;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--link); text-underline-offset: .15em; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible + span { outline: 2px solid var(--mark); outline-offset: 2px; }
+main, header, footer { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+header { padding: 3.2rem 0 1rem; }
+header .top { display: flex; gap: 1rem; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--soft); }
+h1 { margin: 1.6rem 0 .5rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 680; }
+h2 { margin: 3.4rem 0 .35rem; font-size: 1.45rem; line-height: 1.25; letter-spacing: -.012em; font-weight: 650; }
+h3 { margin: 0; font-size: 1.02rem; font-weight: 650; }
+p { margin: .5rem 0; max-width: 46rem; }
+.lead { font-size: 1.14rem; color: var(--soft); max-width: 44rem; }
+.note { color: var(--soft); font-size: .92rem; }
+.warn { margin: 1.4rem 0 0; padding: .7rem 1rem; border: 1px solid var(--line); border-left: 4px solid #f18a59; border-radius: .4rem; background: var(--card); max-width: none; }
+button { font: inherit; font-size: .85rem; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: .45rem; padding: .3rem .7rem; cursor: pointer; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1px; margin: 1.6rem 0 0; background: var(--line); border: 1px solid var(--line); border-radius: .7rem; overflow: hidden; }
+.facts div { background: var(--card); padding: .75rem 1rem; }
+.facts dt { color: var(--soft); font-size: .82rem; }
+.facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.found { margin: 1rem 0 0; padding-left: 1.2rem; max-width: 48rem; }
+.found li { margin: .5rem 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .7rem; padding: 1rem 1.1rem; }
+.scroll { overflow-x: auto; margin-top: 1rem; padding: 0; }
+.six { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.card > p { margin: .1rem 0 .6rem; font-size: .88rem; color: var(--soft); }
+svg { display: block; width: 100%; height: auto; font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg text { fill: var(--ink); }
+svg .soft { fill: var(--soft); }
+svg .grid { stroke: var(--grid); }
+svg .span { stroke: var(--mark); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+svg .dot { fill: var(--mark); stroke: var(--card); stroke-width: 2; }
+svg .hit { fill: transparent; }
+svg .hit:hover { fill: var(--grid); opacity: .6; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .5rem .7rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+tr:last-child > * { border-bottom: 0; }
+thead th { font-weight: 600; color: var(--soft); font-size: .8rem; vertical-align: bottom; white-space: normal; line-height: 1.3; }
+th[scope=row], .left { text-align: left; }
+th[scope=row] { font-weight: 600; position: sticky; left: 0; background: var(--card); z-index: 1; }
+th small, td small { display: block; font-weight: 400; color: var(--soft); font-size: .78rem; }
+.best { font-weight: 700; }
+.best::after { content: " ★"; color: var(--mark); }
+.sortable th button { all: unset; cursor: pointer; }
+.sortable th button:hover { color: var(--ink); text-decoration: underline; }
+.sortable th[aria-sort] button::after { content: " ▾"; }
+.plot { width: 11rem; min-width: 11rem; padding-block: .2rem; }
+.heat td, .heat thead th { padding: .34rem .12rem; text-align: center; min-width: 2.5rem; border: 1px solid var(--card); font-size: .8rem; }
+.heat thead th { border: 0; }
+.heat .group { border-bottom: 2px solid var(--line); }
+.heat .turn { font-weight: 500; font-size: .72rem; }
+.heat th[scope=row] { padding: .34rem .6rem; font-size: .82rem; }
+.h0 { background: var(--h0); } .h1 { background: var(--h1); } .h2 { background: var(--h2); } .h3 { background: var(--h3); }
+.h4 { background: var(--h4); } .h5 { background: var(--h5); } .h6 { background: var(--h6); } .h7 { background: var(--h7); }
+.h0, .h1, .h2, .h3 { color: var(--on-low); } .h5, .h6, .h7 { color: var(--on-high); } .h4 { color: #101010; }
+:root[data-theme=dark] .h4 { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .h4 { color: #fff; } }
+.pick { display: inline-flex; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; background: var(--card); margin-top: .8rem; }
+.pick label { cursor: pointer; }
+.pick input { position: absolute; opacity: 0; }
+.pick span { display: block; padding: .35rem .9rem; font-size: .88rem; }
+.pick input:checked + span { background: var(--ink); color: var(--page); }
+.jobs:has([value=first]:checked) .heat:not(.first), .jobs:has([value=memory]:checked) .heat:not(.memory), .jobs:has([value=warm]:checked) .heat:not(.warm) { display: none; }
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; margin: .7rem 0 0; font-size: .82rem; color: var(--soft); }
+.key i { width: 2.6rem; text-align: center; font-style: normal; padding: .1rem 0; border: 1px solid var(--line); }
+.duel td, .duel thead th { min-width: 3.4rem; padding-inline: .35rem; text-align: center; }
+.duel .self { color: var(--calm); }
+details { margin-top: 1rem; }
+summary { cursor: pointer; font-weight: 600; }
+dl.words { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.4rem; margin: 1rem 0; max-width: 54rem; }
+dl.words dt { font-weight: 600; }
+dl.words dd { margin: 0; }
+code, pre { font: .88em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre { background: var(--card); border: 1px solid var(--line); border-radius: .5rem; padding: .8rem 1rem; overflow-x: auto; }
+footer { margin-top: 4rem; padding: 1.4rem 0 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+#tip { position: fixed; z-index: 9; max-width: 20rem; padding: .5rem .7rem; border-radius: .45rem; background: var(--ink); color: var(--page); font-size: .82rem; line-height: 1.45; white-space: pre-line; pointer-events: none; opacity: 0; transition: opacity .1s; }
+#tip.on { opacity: 1; }
+@media (max-width: 40rem) {
+  dl.words { grid-template-columns: 1fr; gap: .1rem; }
+  dl.words dd { margin-bottom: .7rem; }
+}
+@media print {
+  :root { --page: #fff; }
+  body { font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .pick, header button, #tip { display: none; }
+  .card, .facts, tr { break-inside: avoid; }
+  .scroll { overflow: visible; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><span>CompilerBench</span><button type="button" id="theme">Light or dark</button></div>
+<h1>How 9 programming languages compare</h1>
+<p class="lead">13 implementations ran the same 20 jobs on machines of the same kind. This page shows how fast they are, what they cost to run, and what they cost to develop with.</p>
+<dl class="facts"><div><dt>Measured</dt><dd>2026-12-31</dd></div><div><dt>Rounds</dt><dd>1</dd></div><div><dt>Processor</dt><dd>Neoverse-N2, 4 threads</dd></div><div><dt>System</dt><dd>Ubuntu 24.04.5 LTS in Docker</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HerringtonDarkholme/leaderboards/actions/runs/52891740181" target="_blank" rel="noopener">Public CI run</a></dd></div><div><dt>Raw data</dt><dd><a href="../data/season.json">season.json</a></dd></div></dl>
+</header>
+<main>
+<h2>Main findings</h2><ul class="found"><li><b>C (GCC) has the highest score</b>, 67.3 (95% interval 67.3 to 67.3). C (Clang) follows with 65.9. Their intervals don't overlap.</li><li><b>No metric has a clear leader.</b> In each of them the first place is within the noise, so another run could change it.</li><li><b>The widest gap is in development loop</b>: Zig is at 577× of JavaScript (Bun).</li><li><b>The implementation can matter as much as the language</b>: in memory, Python (CPython) is 28× better than Python (PyPy), from the same source code.</li></ul>
+<h2 id="standings">Overall</h2><div class="card scroll"><table class="sortable"><thead><tr><th scope="col">#</th><th scope="col" class="left">Implementation</th><th scope="col" data-down="1" aria-sort="descending"><button type="button">Score</button></th><th scope="col">30 to 70</th><th scope="col"><button type="button">Source size</button></th><th scope="col"><button type="button">Development loop</button></th><th scope="col"><button type="button">Startup</button></th><th scope="col"><button type="button">Peak speed</button></th><th scope="col"><button type="button">Memory</button></th><th scope="col"><button type="button">Disk</button></th></tr></thead><tbody><tr><td class="left">1</td><th scope="row">C (GCC)</th><td data-v="67.3"><b>67.3</b><small>67.3 to 67.3</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="157.2" x2="157.2" y1="11" y2="11"/><circle class="dot" cx="157.2" cy="11" r="5"/></svg></td><td data-v=9.4958>11,074</td><td data-v=2.7346>295 ms</td><td data-v=0.4164>1.6 ms</td><td data-v=0.4845>2.7 ms</td><td data-v=0.147>1.4 MiB</td><td class="best" data-v=0.9078>12.4 MiB</td></tr><tr><td class="left">2</td><th scope="row">C (Clang)</th><td data-v="65.9"><b>65.9</b><small>65.9 to 65.9</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="151.6" x2="151.6" y1="11" y2="11"/><circle class="dot" cx="151.6" cy="11" r="5"/></svg></td><td data-v=9.4958>11,074</td><td data-v=2.8086>344 ms</td><td data-v=0.4265>1.7 ms</td><td data-v=0.4623>2.6 ms</td><td data-v=0.1468>1.4 MiB</td><td data-v=1.0325>17.5 MiB</td></tr><tr><td class="left">3</td><th scope="row">Rust</th><td data-v="58.1"><b>58.1</b><small>58.1 to 58.1</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="120.4" x2="120.4" y1="11" y2="11"/><circle class="dot" cx="120.4" cy="11" r="5"/></svg></td><td data-v=9.248>8,768</td><td data-v=3.7847>2.6 s</td><td data-v=0.2611>1.3 ms</td><td data-v=0.4418>2.5 ms</td><td data-v=0.1779>1.4 MiB</td><td data-v=1.4676>58.5 MiB</td></tr><tr><td class="left">4</td><th scope="row">Go</th><td data-v="56.9"><b>56.9</b><small>56.9 to 56.9</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="115.6" x2="115.6" y1="11" y2="11"/><circle class="dot" cx="115.6" cy="11" r="5"/></svg></td><td data-v=9.2167>7,453</td><td data-v=3.4221>1.2 s</td><td data-v=0.4045>1.6 ms</td><td data-v=0.6192>3.6 ms</td><td data-v=0.698>4.3 MiB</td><td data-v=1.246>31.6 MiB</td></tr><tr><td class="left">5</td><th scope="row">Zig</th><td data-v="52.1"><b>52.1</b><small>52.1 to 52.1</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="96.4" x2="96.4" y1="11" y2="11"/><circle class="dot" cx="96.4" cy="11" r="5"/></svg></td><td data-v=9.6994>12,330</td><td data-v=4.8304>23.0 s</td><td class="best" data-v=0.0348>0.71 ms</td><td class="best" data-v=0.4194>2.4 ms</td><td data-v=0.0923>1.2 MiB</td><td data-v=1.4051>49.2 MiB</td></tr><tr><td class="left">6</td><th scope="row">Python (CPython)</th><td data-v="51.5"><b>51.5</b><small>51.5 to 51.5</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="94.0" x2="94.0" y1="11" y2="11"/><circle class="dot" cx="94.0" cy="11" r="5"/></svg></td><td data-v=8.8686>5,853</td><td data-v=2.3177>124 ms</td><td data-v=1.5116>33.1 ms</td><td data-v=2.1946>95.9 ms</td><td data-v=0.3082>1.9 MiB</td><td data-v=1.3559>42.9 MiB</td></tr><tr><td class="left">7</td><th scope="row">JavaScript (Bun)</th><td data-v="47.5"><b>47.5</b><small>47.5 to 47.5</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="78.0" x2="78.0" y1="11" y2="11"/><circle class="dot" cx="78.0" cy="11" r="5"/></svg></td><td data-v=9.1478>7,159</td><td class="best" data-v=1.7726>39.9 ms</td><td data-v=1.5413>19.1 ms</td><td data-v=0.8178>5.5 ms</td><td data-v=1.4899>22.2 MiB</td><td data-v=1.775>137 MiB</td></tr><tr><td class="left">8</td><th scope="row">hd-lang</th><td data-v="47.1"><b>47.1</b><small>47.1 to 47.1</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="76.4" x2="76.4" y1="11" y2="11"/><circle class="dot" cx="76.4" cy="11" r="5"/></svg></td><td data-v=9.3702>9,513</td><td data-v=3.2278>822 ms</td><td data-v=1.7685>22.8 ms</td><td data-v=0.7399>4.7 ms</td><td class="best" data-v=0.0>1.0 MiB</td><td data-v=1.7473>127 MiB</td></tr><tr><td class="left">9</td><th scope="row">Ruby (CRuby)</th><td data-v="47.1"><b>47.1</b><small>47.1 to 47.1</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="76.4" x2="76.4" y1="11" y2="11"/><circle class="dot" cx="76.4" cy="11" r="5"/></svg></td><td class="best" data-v=8.6777>5,647</td><td data-v=2.0728>74.5 ms</td><td data-v=1.6073>51.8 ms</td><td data-v=2.0802>75.6 ms</td><td data-v=0.9811>7.7 MiB</td><td data-v=1.6541>98.1 MiB</td></tr><tr><td class="left">10</td><th scope="row">Ruby (YJIT)</th><td data-v="45.5"><b>45.5</b><small>45.5 to 45.5</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="70.0" x2="70.0" y1="11" y2="11"/><circle class="dot" cx="70.0" cy="11" r="5"/></svg></td><td data-v=8.6777>5,647</td><td data-v=2.4477>162 ms</td><td data-v=1.6876>68.4 ms</td><td data-v=1.8063>42.8 ms</td><td data-v=1.0141>8.2 MiB</td><td data-v=1.6541>98.1 MiB</td></tr><tr><td class="left">11</td><th scope="row">JavaScript (Node.js)</th><td data-v="41.9"><b>41.9</b><small>41.9 to 41.9</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="55.6" x2="55.6" y1="11" y2="11"/><circle class="dot" cx="55.6" cy="11" r="5"/></svg></td><td data-v=9.1478>7,159</td><td data-v=2.3762>140 ms</td><td data-v=1.8581>41.6 ms</td><td data-v=0.9555>7.3 ms</td><td data-v=1.6768>32.7 MiB</td><td data-v=1.8463>167 MiB</td></tr><tr><td class="left">12</td><th scope="row">Python (PyPy)</th><td data-v="37.3"><b>37.3</b><small>37.3 to 37.3</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="37.2" x2="37.2" y1="11" y2="11"/><circle class="dot" cx="37.2" cy="11" r="5"/></svg></td><td data-v=8.8686>5,853</td><td data-v=2.7736>320 ms</td><td data-v=2.2395>113 ms</td><td data-v=1.2909>14.6 ms</td><td data-v=1.9156>53.7 MiB</td><td data-v=1.7248>119 MiB</td></tr><tr><td class="left">13</td><th scope="row">Java</th><td data-v="33.9"><b>33.9</b><small>33.9 to 33.9</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="23.6" x2="23.6" y1="11" y2="11"/><circle class="dot" cx="23.6" cy="11" r="5"/></svg></td><td data-v=9.3124>8,383</td><td data-v=3.5432>1.6 s</td><td data-v=1.8156>46.7 ms</td><td data-v=0.5157>2.9 ms</td><td data-v=2.0594>72.4 MiB</td><td data-v=1.8402>164 MiB</td></tr></tbody></table></div><p class="note">Score: 50 is even with the field, 100 is a full win in every metric. Below it, the 95% interval. Lower is better in every other column. ★ marks a value that beats every other language with statistical support. A column shows the average of its parts, or the first part when their units differ. Select a heading to sort.</p>
+<h2 id="metrics">Metric by metric</h2>
+<p>Each dot is a median over 1 rounds, and the line through it is its 95% interval. Where you see no line, the interval is narrower than the dot or the reading can't vary. The number on the right is the value in its own unit.</p>
+<div class="six"><section class="card"><h3>Source size</h3><p>Size, repetition and size of changes, combined. Times the best, logarithmic.</p><svg viewBox="0 0 560 338" role="img" aria-label="Source size: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="318"/><text class="soft" x="150.0" y="333" text-anchor="middle">1×</text><line class="grid" x1="247.4" x2="247.4" y1="0" y2="318"/><text class="soft" x="247.4" y="333" text-anchor="middle">1.2×</text><line class="grid" x1="329.8" x2="329.8" y1="0" y2="318"/><text class="soft" x="329.8" y="333" text-anchor="middle">1.4×</text><line class="grid" x1="401.1" x2="401.1" y1="0" y2="318"/><text class="soft" x="401.1" y="333" text-anchor="middle">1.6×</text><line class="grid" x1="464.1" x2="464.1" y1="0" y2="318"/><text class="soft" x="464.1" y="333" text-anchor="middle">1.8×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Ruby (CRuby)
+The best here
+Tokens: 5,647 tokens
+Gzip ratio: 2.76×
+Tokens changed: 518 tokens"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Ruby (CRuby)</text><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">5,647</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Ruby (YJIT)
+The best here
+Tokens: 5,647 tokens
+Gzip ratio: 2.76×
+Tokens changed: 518 tokens"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Ruby (YJIT)</text><circle class="dot" cx="150.0" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">5,647</text></g><rect class="hit" x="0" y="48" width="560" height="24" data-tip="Python (CPython)
+1.1× the best
+Tokens: 5,853 tokens
+Gzip ratio: 3.00×
+Tokens changed: 575 tokens"/><g pointer-events="none"><text x="138" y="64" text-anchor="end">Python (CPython)</text><circle class="dot" cx="204.7" cy="60" r="5"/><text class="soft" x="560" y="64" text-anchor="end">5,853</text></g><rect class="hit" x="0" y="72" width="560" height="24" data-tip="Python (PyPy)
+1.1× the best
+Tokens: 5,853 tokens
+Gzip ratio: 3.00×
+Tokens changed: 575 tokens"/><g pointer-events="none"><text x="138" y="88" text-anchor="end">Python (PyPy)</text><circle class="dot" cx="204.7" cy="84" r="5"/><text class="soft" x="560" y="88" text-anchor="end">5,853</text></g><rect class="hit" x="0" y="96" width="560" height="24" data-tip="JavaScript (Bun)
+1.3× the best
+Tokens: 7,159 tokens
+Gzip ratio: 3.24×
+Tokens changed: 659 tokens"/><g pointer-events="none"><text x="138" y="112" text-anchor="end">JavaScript (Bun)</text><circle class="dot" cx="284.8" cy="108" r="5"/><text class="soft" x="560" y="112" text-anchor="end">7,159</text></g><rect class="hit" x="0" y="120" width="560" height="24" data-tip="JavaScript (Node.js)
+1.3× the best
+Tokens: 7,159 tokens
+Gzip ratio: 3.24×
+Tokens changed: 659 tokens"/><g pointer-events="none"><text x="138" y="136" text-anchor="end">JavaScript (Node.js)</text><circle class="dot" cx="284.8" cy="132" r="5"/><text class="soft" x="560" y="136" text-anchor="end">7,159</text></g><rect class="hit" x="0" y="144" width="560" height="24" data-tip="Go
+1.3× the best
+Tokens: 7,453 tokens
+Gzip ratio: 3.03×
+Tokens changed: 902 tokens"/><g pointer-events="none"><text x="138" y="160" text-anchor="end">Go</text><circle class="dot" cx="304.5" cy="156" r="5"/><text class="soft" x="560" y="160" text-anchor="end">7,453</text></g><rect class="hit" x="0" y="168" width="560" height="24" data-tip="Rust
+1.4× the best
+Tokens: 8,768 tokens
+Gzip ratio: 3.05×
+Tokens changed: 805 tokens"/><g pointer-events="none"><text x="138" y="184" text-anchor="end">Rust</text><circle class="dot" cx="313.5" cy="180" r="5"/><text class="soft" x="560" y="184" text-anchor="end">8,768</text></g><rect class="hit" x="0" y="192" width="560" height="24" data-tip="Java
+1.4× the best
+Tokens: 8,383 tokens
+Gzip ratio: 3.37×
+Tokens changed: 702 tokens"/><g pointer-events="none"><text x="138" y="208" text-anchor="end">Java</text><circle class="dot" cx="331.9" cy="204" r="5"/><text class="soft" x="560" y="208" text-anchor="end">8,383</text></g><rect class="hit" x="0" y="216" width="560" height="24" data-tip="hd-lang
+1.4× the best
+Tokens: 9,513 tokens
+Gzip ratio: 3.20×
+Tokens changed: 824 tokens"/><g pointer-events="none"><text x="138" y="232" text-anchor="end">hd-lang</text><circle class="dot" cx="348.5" cy="228" r="5"/><text class="soft" x="560" y="232" text-anchor="end">9,513</text></g><rect class="hit" x="0" y="240" width="560" height="24" data-tip="C (Clang)
+1.6× the best
+Tokens: 11,074 tokens
+Gzip ratio: 3.29×
+Tokens changed: 840 tokens"/><g pointer-events="none"><text x="138" y="256" text-anchor="end">C (Clang)</text><circle class="dot" cx="384.5" cy="252" r="5"/><text class="soft" x="560" y="256" text-anchor="end">11,074</text></g><rect class="hit" x="0" y="264" width="560" height="24" data-tip="C (GCC)
+1.6× the best
+Tokens: 11,074 tokens
+Gzip ratio: 3.29×
+Tokens changed: 840 tokens"/><g pointer-events="none"><text x="138" y="280" text-anchor="end">C (GCC)</text><circle class="dot" cx="384.5" cy="276" r="5"/><text class="soft" x="560" y="280" text-anchor="end">11,074</text></g><rect class="hit" x="0" y="288" width="560" height="24" data-tip="Zig
+1.7× the best
+Tokens: 12,330 tokens
+Gzip ratio: 3.58×
+Tokens changed: 891 tokens"/><g pointer-events="none"><text x="138" y="304" text-anchor="end">Zig</text><circle class="dot" cx="442.9" cy="300" r="5"/><text class="soft" x="560" y="304" text-anchor="end">12,330</text></g></svg></section><section class="card"><h3>Development loop</h3><p>From an edit to all jobs right, and to all unit tests passing. Each warm and from a clean copy. Times the best, logarithmic.</p><svg viewBox="0 0 560 338" role="img" aria-label="Development loop: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="318"/><text class="soft" x="150.0" y="333" text-anchor="middle">1×</text><line class="grid" x1="269.5" x2="269.5" y1="0" y2="318"/><text class="soft" x="269.5" y="333" text-anchor="middle">10×</text><line class="grid" x1="389.0" x2="389.0" y1="0" y2="318"/><text class="soft" x="389.0" y="333" text-anchor="middle">100×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="JavaScript (Bun)
+The best here
+Run, warm: 31.3 ms
+Run, clean: 32.8 ms
+Unit tests, warm: 50.3 ms
+Unit tests, clean: 48.9 ms"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">JavaScript (Bun)</text><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">39.9 ms</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Ruby (CRuby)
+1.9× the best
+Run, warm: 56.7 ms
+Run, clean: 60.7 ms
+Unit tests, warm: 92.3 ms
+Unit tests, clean: 96.8 ms"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Ruby (CRuby)</text><circle class="dot" cx="182.4" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">74.5 ms</text></g><rect class="hit" x="0" y="48" width="560" height="24" data-tip="Python (CPython)
+3.1× the best
+Run, warm: 40.1 ms
+Run, clean: 160 ms
+Unit tests, warm: 99.9 ms
+Unit tests, clean: 368 ms"/><g pointer-events="none"><text x="138" y="64" text-anchor="end">Python (CPython)</text><circle class="dot" cx="208.8" cy="60" r="5"/><text class="soft" x="560" y="64" text-anchor="end">124 ms</text></g><rect class="hit" x="0" y="72" width="560" height="24" data-tip="JavaScript (Node.js)
+3.5× the best
+Run, warm: 51.3 ms
+Run, clean: 52.3 ms
+Unit tests, warm: 372 ms
+Unit tests, clean: 384 ms"/><g pointer-events="none"><text x="138" y="88" text-anchor="end">JavaScript (Node.js)</text><circle class="dot" cx="215.1" cy="84" r="5"/><text class="soft" x="560" y="88" text-anchor="end">140 ms</text></g><rect class="hit" x="0" y="96" width="560" height="24" data-tip="Ruby (YJIT)
+4.1× the best
+Run, warm: 116 ms
+Run, clean: 120 ms
+Unit tests, warm: 230 ms
+Unit tests, clean: 218 ms"/><g pointer-events="none"><text x="138" y="112" text-anchor="end">Ruby (YJIT)</text><circle class="dot" cx="222.9" cy="108" r="5"/><text class="soft" x="560" y="112" text-anchor="end">162 ms</text></g><rect class="hit" x="0" y="120" width="560" height="24" data-tip="C (GCC)
+7.4× the best
+Run, warm: 82.8 ms
+Run, clean: 767 ms
+Unit tests, warm: 105 ms
+Unit tests, clean: 1.1 s"/><g pointer-events="none"><text x="138" y="136" text-anchor="end">C (GCC)</text><circle class="dot" cx="253.8" cy="132" r="5"/><text class="soft" x="560" y="136" text-anchor="end">295 ms</text></g><rect class="hit" x="0" y="144" width="560" height="24" data-tip="Python (PyPy)
+8.0× the best
+Run, warm: 142 ms
+Run, clean: 412 ms
+Unit tests, warm: 267 ms
+Unit tests, clean: 669 ms"/><g pointer-events="none"><text x="138" y="160" text-anchor="end">Python (PyPy)</text><circle class="dot" cx="258.0" cy="156" r="5"/><text class="soft" x="560" y="160" text-anchor="end">320 ms</text></g><rect class="hit" x="0" y="168" width="560" height="24" data-tip="C (Clang)
+8.6× the best
+Run, warm: 92.7 ms
+Run, clean: 918 ms
+Unit tests, warm: 119 ms
+Unit tests, clean: 1.4 s"/><g pointer-events="none"><text x="138" y="184" text-anchor="end">C (Clang)</text><circle class="dot" cx="261.8" cy="180" r="5"/><text class="soft" x="560" y="184" text-anchor="end">344 ms</text></g><rect class="hit" x="0" y="192" width="560" height="24" data-tip="hd-lang
+21× the best
+Run, warm: 530 ms
+Run, clean: 1.7 s
+Unit tests, warm: 337 ms
+Unit tests, clean: 1.5 s"/><g pointer-events="none"><text x="138" y="208" text-anchor="end">hd-lang</text><circle class="dot" cx="307.0" cy="204" r="5"/><text class="soft" x="560" y="208" text-anchor="end">822 ms</text></g><rect class="hit" x="0" y="216" width="560" height="24" data-tip="Go
+31× the best
+Run, warm: 271 ms
+Run, clean: 4.9 s
+Unit tests, warm: 278 ms
+Unit tests, clean: 6.3 s"/><g pointer-events="none"><text x="138" y="232" text-anchor="end">Go</text><circle class="dot" cx="328.0" cy="228" r="5"/><text class="soft" x="560" y="232" text-anchor="end">1.2 s</text></g><rect class="hit" x="0" y="240" width="560" height="24" data-tip="Java
+40× the best
+Run, warm: 1.3 s
+Run, clean: 1.3 s
+Unit tests, warm: 2.0 s
+Unit tests, clean: 1.9 s"/><g pointer-events="none"><text x="138" y="256" text-anchor="end">Java</text><circle class="dot" cx="341.1" cy="252" r="5"/><text class="soft" x="560" y="256" text-anchor="end">1.6 s</text></g><rect class="hit" x="0" y="264" width="560" height="24" data-tip="Rust
+66× the best
+Run, warm: 824 ms
+Run, clean: 8.3 s
+Unit tests, warm: 809 ms
+Unit tests, clean: 8.5 s"/><g pointer-events="none"><text x="138" y="280" text-anchor="end">Rust</text><circle class="dot" cx="367.2" cy="276" r="5"/><text class="soft" x="560" y="280" text-anchor="end">2.6 s</text></g><rect class="hit" x="0" y="288" width="560" height="24" data-tip="Zig
+577× the best
+Run, warm: 3.5 s
+Run, clean: 152.0 s
+Unit tests, warm: 3.5 s
+Unit tests, clean: 152.0 s"/><g pointer-events="none"><text x="138" y="304" text-anchor="end">Zig</text><circle class="dot" cx="480.0" cy="300" r="5"/><text class="soft" x="560" y="304" text-anchor="end">23.0 s</text></g></svg></section><section class="card"><h3>Startup</h3><p>Time to the first tiny answer, and memory held then. Times the best, logarithmic.</p><svg viewBox="0 0 560 338" role="img" aria-label="Startup: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="318"/><text class="soft" x="150.0" y="333" text-anchor="middle">1×</text><line class="grid" x1="199.7" x2="199.7" y1="0" y2="318"/><text class="soft" x="199.7" y="333" text-anchor="middle">2×</text><line class="grid" x1="265.3" x2="265.3" y1="0" y2="318"/><text class="soft" x="265.3" y="333" text-anchor="middle">5×</text><line class="grid" x1="315.0" x2="315.0" y1="0" y2="318"/><text class="soft" x="315.0" y="333" text-anchor="middle">10×</text><line class="grid" x1="364.6" x2="364.6" y1="0" y2="318"/><text class="soft" x="364.6" y="333" text-anchor="middle">20×</text><line class="grid" x1="430.3" x2="430.3" y1="0" y2="318"/><text class="soft" x="430.3" y="333" text-anchor="middle">50×</text><line class="grid" x1="480.0" x2="480.0" y1="0" y2="318"/><text class="soft" x="480.0" y="333" text-anchor="middle">100×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Zig
+The best here
+Time: 0.71 ms
+Memory: 1.6 MiB"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Zig</text><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">0.71 ms</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Rust
+1.6× the best
+Time: 1.3 ms
+Memory: 2.4 MiB"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Rust</text><circle class="dot" cx="183.7" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">1.3 ms</text></g><rect class="hit" x="0" y="48" width="560" height="24" data-tip="Go
+2.2× the best
+Time: 1.6 ms
+Memory: 3.4 MiB"/><g pointer-events="none"><text x="138" y="64" text-anchor="end">Go</text><circle class="dot" cx="205.1" cy="60" r="5"/><text class="soft" x="560" y="64" text-anchor="end">1.6 ms</text></g><rect class="hit" x="0" y="72" width="560" height="24" data-tip="C (GCC)
+2.2× the best
+Time: 1.6 ms
+Memory: 3.5 MiB"/><g pointer-events="none"><text x="138" y="88" text-anchor="end">C (GCC)</text><circle class="dot" cx="206.9" cy="84" r="5"/><text class="soft" x="560" y="88" text-anchor="end">1.6 ms</text></g><rect class="hit" x="0" y="96" width="560" height="24" data-tip="C (Clang)
+2.3× the best
+Time: 1.7 ms
+Memory: 3.5 MiB"/><g pointer-events="none"><text x="138" y="112" text-anchor="end">C (Clang)</text><circle class="dot" cx="208.4" cy="108" r="5"/><text class="soft" x="560" y="112" text-anchor="end">1.7 ms</text></g><rect class="hit" x="0" y="120" width="560" height="24" data-tip="Python (CPython)
+22× the best
+Time: 33.1 ms
+Memory: 16.2 MiB"/><g pointer-events="none"><text x="138" y="136" text-anchor="end">Python (CPython)</text><circle class="dot" cx="370.0" cy="132" r="5"/><text class="soft" x="560" y="136" text-anchor="end">33.1 ms</text></g><rect class="hit" x="0" y="144" width="560" height="24" data-tip="JavaScript (Bun)
+23× the best
+Time: 19.1 ms
+Memory: 31.9 MiB"/><g pointer-events="none"><text x="138" y="160" text-anchor="end">JavaScript (Bun)</text><circle class="dot" cx="374.5" cy="156" r="5"/><text class="soft" x="560" y="160" text-anchor="end">19.1 ms</text></g><rect class="hit" x="0" y="168" width="560" height="24" data-tip="Ruby (CRuby)
+26× the best
+Time: 51.8 ms
+Memory: 15.5 MiB"/><g pointer-events="none"><text x="138" y="184" text-anchor="end">Ruby (CRuby)</text><circle class="dot" cx="384.3" cy="180" r="5"/><text class="soft" x="560" y="184" text-anchor="end">51.8 ms</text></g><rect class="hit" x="0" y="192" width="560" height="24" data-tip="Ruby (YJIT)
+31× the best
+Time: 68.4 ms
+Memory: 16.3 MiB"/><g pointer-events="none"><text x="138" y="208" text-anchor="end">Ruby (YJIT)</text><circle class="dot" cx="396.3" cy="204" r="5"/><text class="soft" x="560" y="208" text-anchor="end">68.4 ms</text></g><rect class="hit" x="0" y="216" width="560" height="24" data-tip="hd-lang
+37× the best
+Time: 22.8 ms
+Memory: 68.7 MiB"/><g pointer-events="none"><text x="138" y="232" text-anchor="end">hd-lang</text><circle class="dot" cx="408.3" cy="228" r="5"/><text class="soft" x="560" y="232" text-anchor="end">22.8 ms</text></g><rect class="hit" x="0" y="240" width="560" height="24" data-tip="Java
+41× the best
+Time: 46.7 ms
+Memory: 40.8 MiB"/><g pointer-events="none"><text x="138" y="256" text-anchor="end">Java</text><circle class="dot" cx="415.3" cy="252" r="5"/><text class="soft" x="560" y="256" text-anchor="end">46.7 ms</text></g><rect class="hit" x="0" y="264" width="560" height="24" data-tip="JavaScript (Node.js)
+44× the best
+Time: 41.6 ms
+Memory: 54.6 MiB"/><g pointer-events="none"><text x="138" y="280" text-anchor="end">JavaScript (Node.js)</text><circle class="dot" cx="421.7" cy="276" r="5"/><text class="soft" x="560" y="280" text-anchor="end">41.6 ms</text></g><rect class="hit" x="0" y="288" width="560" height="24" data-tip="Python (PyPy)
+98× the best
+Time: 113 ms
+Memory: 98.4 MiB"/><g pointer-events="none"><text x="138" y="304" text-anchor="end">Python (PyPy)</text><circle class="dot" cx="478.5" cy="300" r="5"/><text class="soft" x="560" y="304" text-anchor="end">113 ms</text></g></svg></section><section class="card"><h3>Peak speed</h3><p>Twenty jobs after warm-up. Times the best, logarithmic.</p><svg viewBox="0 0 560 338" role="img" aria-label="Peak speed: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="318"/><text class="soft" x="150.0" y="333" text-anchor="middle">1×</text><line class="grid" x1="211.4" x2="211.4" y1="0" y2="318"/><text class="soft" x="211.4" y="333" text-anchor="middle">2×</text><line class="grid" x1="292.6" x2="292.6" y1="0" y2="318"/><text class="soft" x="292.6" y="333" text-anchor="middle">5×</text><line class="grid" x1="354.1" x2="354.1" y1="0" y2="318"/><text class="soft" x="354.1" y="333" text-anchor="middle">10×</text><line class="grid" x1="415.5" x2="415.5" y1="0" y2="318"/><text class="soft" x="415.5" y="333" text-anchor="middle">20×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Zig
+The best here
+Numbers: 1.4 ms
+Data: 2.9 ms
+Objects: 5.4 ms
+Text and tools: 1.5 ms
+Library: 2.3 ms"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Zig</text><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">2.4 ms</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Rust
+1.05× the best
+Numbers: 1.4 ms
+Data: 3.4 ms
+Objects: 4.4 ms
+Text and tools: 2.0 ms
+Library: 2.3 ms"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Rust</text><circle class="dot" cx="154.1" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">2.5 ms</text></g><rect class="hit" x="0" y="48" width="560" height="24" data-tip="C (Clang)
+1.09× the best
+Numbers: 1.5 ms
+Data: 3.1 ms
+Objects: 4.2 ms
+Text and tools: 1.9 ms
+Library: 3.3 ms"/><g pointer-events="none"><text x="138" y="64" text-anchor="end">C (Clang)</text><circle class="dot" cx="157.9" cy="60" r="5"/><text class="soft" x="560" y="64" text-anchor="end">2.6 ms</text></g><rect class="hit" x="0" y="72" width="560" height="24" data-tip="C (GCC)
+1.1× the best
+Numbers: 1.4 ms
+Data: 3.4 ms
+Objects: 4.1 ms
+Text and tools: 2.3 ms
+Library: 3.3 ms"/><g pointer-events="none"><text x="138" y="88" text-anchor="end">C (GCC)</text><circle class="dot" cx="162.0" cy="84" r="5"/><text class="soft" x="560" y="88" text-anchor="end">2.7 ms</text></g><rect class="hit" x="0" y="96" width="560" height="24" data-tip="Java
+1.2× the best
+Numbers: 1.7 ms
+Data: 5.8 ms
+Objects: 2.9 ms
+Text and tools: 2.2 ms
+Library: 3.3 ms"/><g pointer-events="none"><text x="138" y="112" text-anchor="end">Java</text><circle class="dot" cx="167.7" cy="108" r="5"/><text class="soft" x="560" y="112" text-anchor="end">2.9 ms</text></g><rect class="hit" x="0" y="120" width="560" height="24" data-tip="Go
+1.5× the best
+Numbers: 1.6 ms
+Data: 6.1 ms
+Objects: 5.8 ms
+Text and tools: 2.6 ms
+Library: 4.4 ms"/><g pointer-events="none"><text x="138" y="136" text-anchor="end">Go</text><circle class="dot" cx="186.8" cy="132" r="5"/><text class="soft" x="560" y="136" text-anchor="end">3.6 ms</text></g><rect class="hit" x="0" y="144" width="560" height="24" data-tip="hd-lang
+1.9× the best
+Numbers: 2.3 ms
+Data: 4.4 ms
+Objects: 6.7 ms
+Text and tools: 4.5 ms
+Library: 7.2 ms"/><g pointer-events="none"><text x="138" y="160" text-anchor="end">hd-lang</text><circle class="dot" cx="209.1" cy="156" r="5"/><text class="soft" x="560" y="160" text-anchor="end">4.7 ms</text></g><rect class="hit" x="0" y="168" width="560" height="24" data-tip="JavaScript (Bun)
+2.3× the best
+Numbers: 2.2 ms
+Data: 9.4 ms
+Objects: 7.0 ms
+Text and tools: 6.3 ms
+Library: 5.3 ms"/><g pointer-events="none"><text x="138" y="184" text-anchor="end">JavaScript (Bun)</text><circle class="dot" cx="223.4" cy="180" r="5"/><text class="soft" x="560" y="184" text-anchor="end">5.5 ms</text></g><rect class="hit" x="0" y="192" width="560" height="24" data-tip="JavaScript (Node.js)
+3.0× the best
+Numbers: 3.1 ms
+Data: 18.1 ms
+Objects: 6.0 ms
+Text and tools: 7.4 ms
+Library: 8.2 ms"/><g pointer-events="none"><text x="138" y="208" text-anchor="end">JavaScript (Node.js)</text><circle class="dot" cx="248.8" cy="204" r="5"/><text class="soft" x="560" y="208" text-anchor="end">7.3 ms</text></g><rect class="hit" x="0" y="216" width="560" height="24" data-tip="Python (PyPy)
+6.1× the best
+Numbers: 5.2 ms
+Data: 29.7 ms
+Objects: 21.1 ms
+Text and tools: 21.8 ms
+Library: 9.5 ms"/><g pointer-events="none"><text x="138" y="232" text-anchor="end">Python (PyPy)</text><circle class="dot" cx="310.6" cy="228" r="5"/><text class="soft" x="560" y="232" text-anchor="end">14.6 ms</text></g><rect class="hit" x="0" y="240" width="560" height="24" data-tip="Ruby (YJIT)
+18× the best
+Numbers: 60.6 ms
+Data: 74.1 ms
+Objects: 17.0 ms
+Text and tools: 81.4 ms
+Library: 23.0 ms"/><g pointer-events="none"><text x="138" y="256" text-anchor="end">Ruby (YJIT)</text><circle class="dot" cx="405.6" cy="252" r="5"/><text class="soft" x="560" y="256" text-anchor="end">42.8 ms</text></g><rect class="hit" x="0" y="264" width="560" height="24" data-tip="Ruby (CRuby)
+32× the best
+Numbers: 105 ms
+Data: 113 ms
+Objects: 43.8 ms
+Text and tools: 133 ms
+Library: 35.9 ms"/><g pointer-events="none"><text x="138" y="280" text-anchor="end">Ruby (CRuby)</text><circle class="dot" cx="456.1" cy="276" r="5"/><text class="soft" x="560" y="280" text-anchor="end">75.6 ms</text></g><rect class="hit" x="0" y="288" width="560" height="24" data-tip="Python (CPython)
+40× the best
+Numbers: 135 ms
+Data: 90.1 ms
+Objects: 106 ms
+Text and tools: 130 ms
+Library: 48.3 ms"/><g pointer-events="none"><text x="138" y="304" text-anchor="end">Python (CPython)</text><circle class="dot" cx="477.2" cy="300" r="5"/><text class="soft" x="560" y="304" text-anchor="end">95.9 ms</text></g></svg></section><section class="card"><h3>Memory</h3><p>Extra memory the same jobs need. Times the best, logarithmic.</p><svg viewBox="0 0 560 338" role="img" aria-label="Memory: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="318"/><text class="soft" x="150.0" y="333" text-anchor="middle">1×</text><line class="grid" x1="203.1" x2="203.1" y1="0" y2="318"/><text class="soft" x="203.1" y="333" text-anchor="middle">2×</text><line class="grid" x1="273.3" x2="273.3" y1="0" y2="318"/><text class="soft" x="273.3" y="333" text-anchor="middle">5×</text><line class="grid" x1="326.4" x2="326.4" y1="0" y2="318"/><text class="soft" x="326.4" y="333" text-anchor="middle">10×</text><line class="grid" x1="379.5" x2="379.5" y1="0" y2="318"/><text class="soft" x="379.5" y="333" text-anchor="middle">20×</text><line class="grid" x1="449.7" x2="449.7" y1="0" y2="318"/><text class="soft" x="449.7" y="333" text-anchor="middle">50×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="hd-lang
+The best here
+Numbers: 1.0 MiB
+Data: 1.0 MiB
+Objects: 1.0 MiB
+Text and tools: 1.0 MiB
+Library: 1.0 MiB"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">hd-lang</text><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">1.0 MiB</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Zig
+1.2× the best
+Numbers: 1.0 MiB
+Data: 1.4 MiB
+Objects: 1.7 MiB
+Text and tools: 1.0 MiB
+Library: 1.1 MiB"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Zig</text><circle class="dot" cx="164.7" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">1.2 MiB</text></g><rect class="hit" x="0" y="48" width="560" height="24" data-tip="C (Clang)
+1.4× the best
+Numbers: 1.0 MiB
+Data: 1.4 MiB
+Objects: 1.7 MiB
+Text and tools: 1.0 MiB
+Library: 1.9 MiB"/><g pointer-events="none"><text x="138" y="64" text-anchor="end">C (Clang)</text><circle class="dot" cx="173.4" cy="60" r="5"/><text class="soft" x="560" y="64" text-anchor="end">1.4 MiB</text></g><rect class="hit" x="0" y="72" width="560" height="24" data-tip="C (GCC)
+1.4× the best
+Numbers: 1.0 MiB
+Data: 1.4 MiB
+Objects: 1.7 MiB
+Text and tools: 1.0 MiB
+Library: 1.9 MiB"/><g pointer-events="none"><text x="138" y="88" text-anchor="end">C (GCC)</text><circle class="dot" cx="173.4" cy="84" r="5"/><text class="soft" x="560" y="88" text-anchor="end">1.4 MiB</text></g><rect class="hit" x="0" y="96" width="560" height="24" data-tip="Rust
+1.4× the best
+Numbers: 1.0 MiB
+Data: 2.0 MiB
+Objects: 2.0 MiB
+Text and tools: 1.0 MiB
+Library: 1.6 MiB"/><g pointer-events="none"><text x="138" y="112" text-anchor="end">Rust</text><circle class="dot" cx="178.3" cy="108" r="5"/><text class="soft" x="560" y="112" text-anchor="end">1.4 MiB</text></g><rect class="hit" x="0" y="120" width="560" height="24" data-tip="Python (CPython)
+1.9× the best
+Numbers: 1.1 MiB
+Data: 5.1 MiB
+Objects: 3.1 MiB
+Text and tools: 1.0 MiB
+Library: 1.5 MiB"/><g pointer-events="none"><text x="138" y="136" text-anchor="end">Python (CPython)</text><circle class="dot" cx="199.1" cy="132" r="5"/><text class="soft" x="560" y="136" text-anchor="end">1.9 MiB</text></g><rect class="hit" x="0" y="144" width="560" height="24" data-tip="Go
+4.3× the best
+Numbers: 2.3 MiB
+Data: 5.5 MiB
+Objects: 4.6 MiB
+Text and tools: 4.1 MiB
+Library: 5.9 MiB"/><g pointer-events="none"><text x="138" y="160" text-anchor="end">Go</text><circle class="dot" cx="261.2" cy="156" r="5"/><text class="soft" x="560" y="160" text-anchor="end">4.3 MiB</text></g><rect class="hit" x="0" y="168" width="560" height="24" data-tip="Ruby (CRuby)
+7.7× the best
+Numbers: 5.3 MiB
+Data: 16.0 MiB
+Objects: 5.9 MiB
+Text and tools: 4.7 MiB
+Library: 11.3 MiB"/><g pointer-events="none"><text x="138" y="184" text-anchor="end">Ruby (CRuby)</text><circle class="dot" cx="306.3" cy="180" r="5"/><text class="soft" x="560" y="184" text-anchor="end">7.7 MiB</text></g><rect class="hit" x="0" y="192" width="560" height="24" data-tip="Ruby (YJIT)
+8.2× the best
+Numbers: 5.6 MiB
+Data: 17.5 MiB
+Objects: 6.1 MiB
+Text and tools: 5.3 MiB
+Library: 12.0 MiB"/><g pointer-events="none"><text x="138" y="208" text-anchor="end">Ruby (YJIT)</text><circle class="dot" cx="311.6" cy="204" r="5"/><text class="soft" x="560" y="208" text-anchor="end">8.2 MiB</text></g><rect class="hit" x="0" y="216" width="560" height="24" data-tip="JavaScript (Bun)
+22× the best
+Numbers: 11.1 MiB
+Data: 30.7 MiB
+Objects: 27.5 MiB
+Text and tools: 19.7 MiB
+Library: 28.8 MiB"/><g pointer-events="none"><text x="138" y="232" text-anchor="end">JavaScript (Bun)</text><circle class="dot" cx="387.4" cy="228" r="5"/><text class="soft" x="560" y="232" text-anchor="end">22.2 MiB</text></g><rect class="hit" x="0" y="240" width="560" height="24" data-tip="JavaScript (Node.js)
+33× the best
+Numbers: 17.4 MiB
+Data: 72.3 MiB
+Objects: 37.7 MiB
+Text and tools: 26.2 MiB
+Library: 30.0 MiB"/><g pointer-events="none"><text x="138" y="256" text-anchor="end">JavaScript (Node.js)</text><circle class="dot" cx="417.1" cy="252" r="5"/><text class="soft" x="560" y="256" text-anchor="end">32.7 MiB</text></g><rect class="hit" x="0" y="264" width="560" height="24" data-tip="Python (PyPy)
+54× the best
+Numbers: 20.0 MiB
+Data: 92.4 MiB
+Objects: 96.3 MiB
+Text and tools: 38.4 MiB
+Library: 65.3 MiB"/><g pointer-events="none"><text x="138" y="280" text-anchor="end">Python (PyPy)</text><circle class="dot" cx="455.2" cy="276" r="5"/><text class="soft" x="560" y="280" text-anchor="end">53.7 MiB</text></g><rect class="hit" x="0" y="288" width="560" height="24" data-tip="Java
+72× the best
+Numbers: 18.6 MiB
+Data: 140 MiB
+Objects: 78.6 MiB
+Text and tools: 51.8 MiB
+Library: 187 MiB"/><g pointer-events="none"><text x="138" y="304" text-anchor="end">Java</text><circle class="dot" cx="478.1" cy="300" r="5"/><text class="soft" x="560" y="304" text-anchor="end">72.4 MiB</text></g></svg></section><section class="card"><h3>Disk</h3><p>To ship the program, and to develop it. Times the best, logarithmic.</p><svg viewBox="0 0 560 338" role="img" aria-label="Disk: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="318"/><text class="soft" x="150.0" y="333" text-anchor="middle">1×</text><line class="grid" x1="236.4" x2="236.4" y1="0" y2="318"/><text class="soft" x="236.4" y="333" text-anchor="middle">2×</text><line class="grid" x1="350.7" x2="350.7" y1="0" y2="318"/><text class="soft" x="350.7" y="333" text-anchor="middle">5×</text><line class="grid" x1="437.1" x2="437.1" y1="0" y2="318"/><text class="soft" x="437.1" y="333" text-anchor="middle">10×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="C (GCC)
+The best here
+To ship: 0.79 MiB
+To develop: 194 MiB"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">C (GCC)</text><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">12.4 MiB</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="C (Clang)
+1.4× the best
+To ship: 0.79 MiB
+To develop: 387 MiB"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">C (Clang)</text><circle class="dot" cx="193.1" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">17.5 MiB</text></g><rect class="hit" x="0" y="48" width="560" height="24" data-tip="Go
+2.6× the best
+To ship: 3.6 MiB
+To develop: 280 MiB"/><g pointer-events="none"><text x="138" y="64" text-anchor="end">Go</text><circle class="dot" cx="266.9" cy="60" r="5"/><text class="soft" x="560" y="64" text-anchor="end">31.6 MiB</text></g><rect class="hit" x="0" y="72" width="560" height="24" data-tip="Python (CPython)
+3.5× the best
+To ship: 42.5 MiB
+To develop: 43.3 MiB"/><g pointer-events="none"><text x="138" y="88" text-anchor="end">Python (CPython)</text><circle class="dot" cx="304.9" cy="84" r="5"/><text class="soft" x="560" y="88" text-anchor="end">42.9 MiB</text></g><rect class="hit" x="0" y="96" width="560" height="24" data-tip="Zig
+4.0× the best
+To ship: 5.0 MiB
+To develop: 485 MiB"/><g pointer-events="none"><text x="138" y="112" text-anchor="end">Zig</text><circle class="dot" cx="321.9" cy="108" r="5"/><text class="soft" x="560" y="112" text-anchor="end">49.2 MiB</text></g><rect class="hit" x="0" y="120" width="560" height="24" data-tip="Rust
+4.7× the best
+To ship: 3.7 MiB
+To develop: 936 MiB"/><g pointer-events="none"><text x="138" y="136" text-anchor="end">Rust</text><circle class="dot" cx="343.5" cy="132" r="5"/><text class="soft" x="560" y="136" text-anchor="end">58.5 MiB</text></g><rect class="hit" x="0" y="144" width="560" height="24" data-tip="Ruby (CRuby)
+7.9× the best
+To ship: 98.1 MiB
+To develop: 98.1 MiB"/><g pointer-events="none"><text x="138" y="160" text-anchor="end">Ruby (CRuby)</text><circle class="dot" cx="408.0" cy="156" r="5"/><text class="soft" x="560" y="160" text-anchor="end">98.1 MiB</text></g><rect class="hit" x="0" y="168" width="560" height="24" data-tip="Ruby (YJIT)
+7.9× the best
+To ship: 98.1 MiB
+To develop: 98.1 MiB"/><g pointer-events="none"><text x="138" y="184" text-anchor="end">Ruby (YJIT)</text><circle class="dot" cx="408.0" cy="180" r="5"/><text class="soft" x="560" y="184" text-anchor="end">98.1 MiB</text></g><rect class="hit" x="0" y="192" width="560" height="24" data-tip="Python (PyPy)
+9.6× the best
+To ship: 118 MiB
+To develop: 120 MiB"/><g pointer-events="none"><text x="138" y="208" text-anchor="end">Python (PyPy)</text><circle class="dot" cx="432.4" cy="204" r="5"/><text class="soft" x="560" y="208" text-anchor="end">119 MiB</text></g><rect class="hit" x="0" y="216" width="560" height="24" data-tip="hd-lang
+10× the best
+To ship: 112 MiB
+To develop: 144 MiB"/><g pointer-events="none"><text x="138" y="232" text-anchor="end">hd-lang</text><circle class="dot" cx="440.2" cy="228" r="5"/><text class="soft" x="560" y="232" text-anchor="end">127 MiB</text></g><rect class="hit" x="0" y="240" width="560" height="24" data-tip="JavaScript (Bun)
+11× the best
+To ship: 137 MiB
+To develop: 137 MiB"/><g pointer-events="none"><text x="138" y="256" text-anchor="end">JavaScript (Bun)</text><circle class="dot" cx="449.8" cy="252" r="5"/><text class="soft" x="560" y="256" text-anchor="end">137 MiB</text></g><rect class="hit" x="0" y="264" width="560" height="24" data-tip="Java
+13× the best
+To ship: 91.7 MiB
+To develop: 295 MiB"/><g pointer-events="none"><text x="138" y="280" text-anchor="end">Java</text><circle class="dot" cx="472.3" cy="276" r="5"/><text class="soft" x="560" y="280" text-anchor="end">164 MiB</text></g><rect class="hit" x="0" y="288" width="560" height="24" data-tip="JavaScript (Node.js)
+13× the best
+To ship: 166 MiB
+To develop: 168 MiB"/><g pointer-events="none"><text x="138" y="304" text-anchor="end">JavaScript (Node.js)</text><circle class="dot" cx="474.4" cy="300" r="5"/><text class="soft" x="560" y="304" text-anchor="end">167 MiB</text></g></svg></section></div>
+<details><summary>All scored readings with 95% intervals</summary><h3 style="margin-top:1.6rem">Source size</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Tokens</th><th scope="col">Gzip ratio</th><th scope="col">Tokens changed</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td>11,074</td><td>3.29×</td><td>840</td></tr><tr><th scope="row">C (Clang)</th><td>11,074</td><td>3.29×</td><td>840</td></tr><tr><th scope="row">Rust</th><td>8,768</td><td>3.05×</td><td>805</td></tr><tr><th scope="row">Go</th><td>7,453</td><td>3.03×</td><td>902</td></tr><tr><th scope="row">Zig</th><td>12,330</td><td>3.58×</td><td>891</td></tr><tr><th scope="row">Python (CPython)</th><td>5,853</td><td>3.00×</td><td>575</td></tr><tr><th scope="row">JavaScript (Bun)</th><td>7,159</td><td>3.24×</td><td>659</td></tr><tr><th scope="row">hd-lang</th><td>9,513</td><td>3.20×</td><td>824</td></tr><tr><th scope="row">Ruby (CRuby)</th><td>5,647</td><td>2.76×</td><td>518</td></tr><tr><th scope="row">Ruby (YJIT)</th><td>5,647</td><td>2.76×</td><td>518</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td>7,159</td><td>3.24×</td><td>659</td></tr><tr><th scope="row">Python (PyPy)</th><td>5,853</td><td>3.00×</td><td>575</td></tr><tr><th scope="row">Java</th><td>8,383</td><td>3.37×</td><td>702</td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Development loop</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Run, warm</th><th scope="col">Run, clean</th><th scope="col">Unit tests, warm</th><th scope="col">Unit tests, clean</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td>82.8 ms</td><td>767 ms</td><td>105 ms</td><td>1.1 s</td></tr><tr><th scope="row">C (Clang)</th><td>92.7 ms</td><td>918 ms</td><td>119 ms</td><td>1.4 s</td></tr><tr><th scope="row">Rust</th><td>824 ms</td><td>8.3 s</td><td>809 ms</td><td>8.5 s</td></tr><tr><th scope="row">Go</th><td>271 ms</td><td>4.9 s</td><td>278 ms</td><td>6.3 s</td></tr><tr><th scope="row">Zig</th><td>3.5 s</td><td>152.0 s</td><td>3.5 s</td><td>152.0 s</td></tr><tr><th scope="row">Python (CPython)</th><td>40.1 ms</td><td>160 ms</td><td>99.9 ms</td><td>368 ms</td></tr><tr><th scope="row">JavaScript (Bun)</th><td>31.3 ms</td><td>32.8 ms</td><td>50.3 ms</td><td>48.9 ms</td></tr><tr><th scope="row">hd-lang</th><td>530 ms</td><td>1.7 s</td><td>337 ms</td><td>1.5 s</td></tr><tr><th scope="row">Ruby (CRuby)</th><td>56.7 ms</td><td>60.7 ms</td><td>92.3 ms</td><td>96.8 ms</td></tr><tr><th scope="row">Ruby (YJIT)</th><td>116 ms</td><td>120 ms</td><td>230 ms</td><td>218 ms</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td>51.3 ms</td><td>52.3 ms</td><td>372 ms</td><td>384 ms</td></tr><tr><th scope="row">Python (PyPy)</th><td>142 ms</td><td>412 ms</td><td>267 ms</td><td>669 ms</td></tr><tr><th scope="row">Java</th><td>1.3 s</td><td>1.3 s</td><td>2.0 s</td><td>1.9 s</td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Startup</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Time</th><th scope="col">Memory</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td>1.6 ms</td><td>3.5 MiB</td></tr><tr><th scope="row">C (Clang)</th><td>1.7 ms</td><td>3.5 MiB</td></tr><tr><th scope="row">Rust</th><td>1.3 ms</td><td>2.4 MiB</td></tr><tr><th scope="row">Go</th><td>1.6 ms</td><td>3.4 MiB</td></tr><tr><th scope="row">Zig</th><td>0.71 ms</td><td>1.6 MiB</td></tr><tr><th scope="row">Python (CPython)</th><td>33.1 ms</td><td>16.2 MiB</td></tr><tr><th scope="row">JavaScript (Bun)</th><td>19.1 ms</td><td>31.9 MiB</td></tr><tr><th scope="row">hd-lang</th><td>22.8 ms</td><td>68.7 MiB</td></tr><tr><th scope="row">Ruby (CRuby)</th><td>51.8 ms</td><td>15.5 MiB</td></tr><tr><th scope="row">Ruby (YJIT)</th><td>68.4 ms</td><td>16.3 MiB</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td>41.6 ms</td><td>54.6 MiB</td></tr><tr><th scope="row">Python (PyPy)</th><td>113 ms</td><td>98.4 MiB</td></tr><tr><th scope="row">Java</th><td>46.7 ms</td><td>40.8 MiB</td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Peak speed</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Numbers</th><th scope="col">Data</th><th scope="col">Objects</th><th scope="col">Text and tools</th><th scope="col">Library</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td>1.4 ms</td><td>3.4 ms</td><td>4.1 ms</td><td>2.3 ms</td><td>3.3 ms</td></tr><tr><th scope="row">C (Clang)</th><td>1.5 ms</td><td>3.1 ms</td><td>4.2 ms</td><td>1.9 ms</td><td>3.3 ms</td></tr><tr><th scope="row">Rust</th><td>1.4 ms</td><td>3.4 ms</td><td>4.4 ms</td><td>2.0 ms</td><td>2.3 ms</td></tr><tr><th scope="row">Go</th><td>1.6 ms</td><td>6.1 ms</td><td>5.8 ms</td><td>2.6 ms</td><td>4.4 ms</td></tr><tr><th scope="row">Zig</th><td>1.4 ms</td><td>2.9 ms</td><td>5.4 ms</td><td>1.5 ms</td><td>2.3 ms</td></tr><tr><th scope="row">Python (CPython)</th><td>135 ms</td><td>90.1 ms</td><td>106 ms</td><td>130 ms</td><td>48.3 ms</td></tr><tr><th scope="row">JavaScript (Bun)</th><td>2.2 ms</td><td>9.4 ms</td><td>7.0 ms</td><td>6.3 ms</td><td>5.3 ms</td></tr><tr><th scope="row">hd-lang</th><td>2.3 ms</td><td>4.4 ms</td><td>6.7 ms</td><td>4.5 ms</td><td>7.2 ms</td></tr><tr><th scope="row">Ruby (CRuby)</th><td>105 ms</td><td>113 ms</td><td>43.8 ms</td><td>133 ms</td><td>35.9 ms</td></tr><tr><th scope="row">Ruby (YJIT)</th><td>60.6 ms</td><td>74.1 ms</td><td>17.0 ms</td><td>81.4 ms</td><td>23.0 ms</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td>3.1 ms</td><td>18.1 ms</td><td>6.0 ms</td><td>7.4 ms</td><td>8.2 ms</td></tr><tr><th scope="row">Python (PyPy)</th><td>5.2 ms</td><td>29.7 ms</td><td>21.1 ms</td><td>21.8 ms</td><td>9.5 ms</td></tr><tr><th scope="row">Java</th><td>1.7 ms</td><td>5.8 ms</td><td>2.9 ms</td><td>2.2 ms</td><td>3.3 ms</td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Memory</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Numbers</th><th scope="col">Data</th><th scope="col">Objects</th><th scope="col">Text and tools</th><th scope="col">Library</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td>1.0 MiB</td><td>1.4 MiB</td><td>1.7 MiB</td><td>1.0 MiB</td><td>1.9 MiB</td></tr><tr><th scope="row">C (Clang)</th><td>1.0 MiB</td><td>1.4 MiB</td><td>1.7 MiB</td><td>1.0 MiB</td><td>1.9 MiB</td></tr><tr><th scope="row">Rust</th><td>1.0 MiB</td><td>2.0 MiB</td><td>2.0 MiB</td><td>1.0 MiB</td><td>1.6 MiB</td></tr><tr><th scope="row">Go</th><td>2.3 MiB</td><td>5.5 MiB</td><td>4.6 MiB</td><td>4.1 MiB</td><td>5.9 MiB</td></tr><tr><th scope="row">Zig</th><td>1.0 MiB</td><td>1.4 MiB</td><td>1.7 MiB</td><td>1.0 MiB</td><td>1.1 MiB</td></tr><tr><th scope="row">Python (CPython)</th><td>1.1 MiB</td><td>5.1 MiB</td><td>3.1 MiB</td><td>1.0 MiB</td><td>1.5 MiB</td></tr><tr><th scope="row">JavaScript (Bun)</th><td>11.1 MiB</td><td>30.7 MiB</td><td>27.5 MiB</td><td>19.7 MiB</td><td>28.8 MiB</td></tr><tr><th scope="row">hd-lang</th><td>1.0 MiB</td><td>1.0 MiB</td><td>1.0 MiB</td><td>1.0 MiB</td><td>1.0 MiB</td></tr><tr><th scope="row">Ruby (CRuby)</th><td>5.3 MiB</td><td>16.0 MiB</td><td>5.9 MiB</td><td>4.7 MiB</td><td>11.3 MiB</td></tr><tr><th scope="row">Ruby (YJIT)</th><td>5.6 MiB</td><td>17.5 MiB</td><td>6.1 MiB</td><td>5.3 MiB</td><td>12.0 MiB</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td>17.4 MiB</td><td>72.3 MiB</td><td>37.7 MiB</td><td>26.2 MiB</td><td>30.0 MiB</td></tr><tr><th scope="row">Python (PyPy)</th><td>20.0 MiB</td><td>92.4 MiB</td><td>96.3 MiB</td><td>38.4 MiB</td><td>65.3 MiB</td></tr><tr><th scope="row">Java</th><td>18.6 MiB</td><td>140 MiB</td><td>78.6 MiB</td><td>51.8 MiB</td><td>187 MiB</td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Disk</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">To ship</th><th scope="col">To develop</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td>0.79 MiB</td><td>194 MiB</td></tr><tr><th scope="row">C (Clang)</th><td>0.79 MiB</td><td>387 MiB</td></tr><tr><th scope="row">Rust</th><td>3.7 MiB</td><td>936 MiB</td></tr><tr><th scope="row">Go</th><td>3.6 MiB</td><td>280 MiB</td></tr><tr><th scope="row">Zig</th><td>5.0 MiB</td><td>485 MiB</td></tr><tr><th scope="row">Python (CPython)</th><td>42.5 MiB</td><td>43.3 MiB</td></tr><tr><th scope="row">JavaScript (Bun)</th><td>137 MiB</td><td>137 MiB</td></tr><tr><th scope="row">hd-lang</th><td>112 MiB</td><td>144 MiB</td></tr><tr><th scope="row">Ruby (CRuby)</th><td>98.1 MiB</td><td>98.1 MiB</td></tr><tr><th scope="row">Ruby (YJIT)</th><td>98.1 MiB</td><td>98.1 MiB</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td>166 MiB</td><td>168 MiB</td></tr><tr><th scope="row">Python (PyPy)</th><td>118 MiB</td><td>120 MiB</td></tr><tr><th scope="row">Java</th><td>91.7 MiB</td><td>295 MiB</td></tr></tbody></table></div></details>
+<h2 id="jobs">Job by job</h2>
+<p>How many times the best result each implementation needed. 1.0 is the best in that column.</p>
+<div class="jobs"><div class="pick" role="radiogroup" aria-label="Reading"><label><input type="radio" name="kind" value="warm" checked><span>After warm-up</span></label><label><input type="radio" name="kind" value="first"><span>First answer</span></label><label><input type="radio" name="kind" value="memory"><span>Memory</span></label></div><div class="card scroll"><table class="heat warm"><thead><tr><td></td><th scope="colgroup" colspan="4" class="group">Numbers</th><th scope="colgroup" colspan="4" class="group">Data</th><th scope="colgroup" colspan="4" class="group">Objects</th><th scope="colgroup" colspan="4" class="group">Text and tools</th><th scope="colgroup" colspan="4" class="group">Library</th></tr><tr><td></td><th scope="col" class="turn">mix</th><th scope="col" class="turn">nbody</th><th scope="col" class="turn">matrix</th><th scope="col" class="turn">sieve</th><th scope="col" class="turn">sort</th><th scope="col" class="turn">words</th><th scope="col" class="turn">route</th><th scope="col" class="turn">life</th><th scope="col" class="turn">trees</th><th scope="col" class="turn">shapes</th><th scope="col" class="turn">lru</th><th scope="col" class="turn">snapshots</th><th scope="col" class="turn">parse</th><th scope="col" class="turn">vm</th><th scope="col" class="turn">markdown</th><th scope="col" class="turn">squeeze</th><th scope="col" class="turn">regex</th><th scope="col" class="turn">bigint</th><th scope="col" class="turn">json</th><th scope="col" class="turn">digest</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td class="h0" data-tip="C (GCC), mix
+1.5 ms, 1.01× the best">1.0</td><td class="h1" data-tip="C (GCC), nbody
+1.2 ms, 1.06× the best">1.1</td><td class="h1" data-tip="C (GCC), matrix
+1.1 ms, 1.09× the best">1.1</td><td class="h0" data-tip="C (GCC), sieve
+2.0 ms, 1.00× the best">1.0</td><td class="h3" data-tip="C (GCC), sort
+6.5 ms, 3.6× the best">3.6</td><td class="h1" data-tip="C (GCC), words
+7.1 ms, 1.3× the best">1.3</td><td class="h1" data-tip="C (GCC), route
+2.0 ms, 1.4× the best">1.4</td><td class="h1" data-tip="C (GCC), life
+1.5 ms, 1.08× the best">1.1</td><td class="h3" data-tip="C (GCC), trees
+4.4 ms, 3.3× the best">3.3</td><td class="h0" data-tip="C (GCC), shapes
+3.5 ms, 1.00× the best">1.0</td><td class="h2" data-tip="C (GCC), lru
+3.7 ms, 1.7× the best">1.7</td><td class="h1" data-tip="C (GCC), snapshots
+5.3 ms, 1.3× the best">1.3</td><td class="h1" data-tip="C (GCC), parse
+2.8 ms, 1.3× the best">1.3</td><td class="h2" data-tip="C (GCC), vm
+2.6 ms, 1.7× the best">1.7</td><td class="h4" data-tip="C (GCC), markdown
+3.0 ms, 4.8× the best">4.8</td><td class="h0" data-tip="C (GCC), squeeze
+1.4 ms, 1.00× the best">1.0</td><td class="h4" data-tip="C (GCC), regex
+9.0 ms, 7.3× the best">7.3</td><td class="h0" data-tip="C (GCC), bigint
+1.5 ms, 1.00× the best">1.0</td><td class="h3" data-tip="C (GCC), json
+8.0 ms, 2.7× the best">2.7</td><td class="h3" data-tip="C (GCC), digest
+1.1 ms, 2.2× the best">2.2</td></tr><tr><th scope="row">C (Clang)</th><td class="h0" data-tip="C (Clang), mix
+1.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), nbody
+1.2 ms, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), matrix
+0.98 ms, 1.02× the best">1.0</td><td class="h1" data-tip="C (Clang), sieve
+2.6 ms, 1.3× the best">1.3</td><td class="h3" data-tip="C (Clang), sort
+6.6 ms, 3.7× the best">3.7</td><td class="h1" data-tip="C (Clang), words
+7.1 ms, 1.3× the best">1.3</td><td class="h0" data-tip="C (Clang), route
+1.4 ms, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), life
+1.4 ms, 1.00× the best">1.0</td><td class="h3" data-tip="C (Clang), trees
+4.5 ms, 3.4× the best">3.4</td><td class="h0" data-tip="C (Clang), shapes
+3.5 ms, 1.01× the best">1.0</td><td class="h2" data-tip="C (Clang), lru
+3.7 ms, 1.7× the best">1.7</td><td class="h1" data-tip="C (Clang), snapshots
+5.2 ms, 1.3× the best">1.3</td><td class="h0" data-tip="C (Clang), parse
+2.1 ms, 1.01× the best">1.0</td><td class="h0" data-tip="C (Clang), vm
+1.6 ms, 1.00× the best">1.0</td><td class="h4" data-tip="C (Clang), markdown
+3.1 ms, 5.0× the best">5.0</td><td class="h0" data-tip="C (Clang), squeeze
+1.4 ms, 1.04× the best">1.0</td><td class="h4" data-tip="C (Clang), regex
+9.1 ms, 7.4× the best">7.4</td><td class="h0" data-tip="C (Clang), bigint
+1.5 ms, 1.00× the best">1.0</td><td class="h3" data-tip="C (Clang), json
+8.1 ms, 2.8× the best">2.8</td><td class="h3" data-tip="C (Clang), digest
+1.1 ms, 2.3× the best">2.3</td></tr><tr><th scope="row">Rust</th><td class="h0" data-tip="Rust, mix
+1.5 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Rust, nbody
+1.3 ms, 1.2× the best">1.2</td><td class="h0" data-tip="Rust, matrix
+0.97 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Rust, sieve
+2.2 ms, 1.1× the best">1.1</td><td class="h0" data-tip="Rust, sort
+1.8 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Rust, words
+7.4 ms, 1.4× the best">1.4</td><td class="h3" data-tip="Rust, route
+4.2 ms, 3.0× the best">3.0</td><td class="h2" data-tip="Rust, life
+2.5 ms, 1.8× the best">1.8</td><td class="h3" data-tip="Rust, trees
+3.8 ms, 2.9× the best">2.9</td><td class="h1" data-tip="Rust, shapes
+3.8 ms, 1.08× the best">1.1</td><td class="h0" data-tip="Rust, lru
+2.1 ms, 1.00× the best">1.0</td><td class="h3" data-tip="Rust, snapshots
+12.6 ms, 3.2× the best">3.2</td><td class="h0" data-tip="Rust, parse
+2.1 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Rust, vm
+2.0 ms, 1.3× the best">1.3</td><td class="h3" data-tip="Rust, markdown
+2.3 ms, 3.6× the best">3.6</td><td class="h1" data-tip="Rust, squeeze
+1.6 ms, 1.2× the best">1.2</td><td class="h3" data-tip="Rust, regex
+4.3 ms, 3.5× the best">3.5</td><td class="h3" data-tip="Rust, bigint
+4.0 ms, 2.6× the best">2.6</td><td class="h0" data-tip="Rust, json
+2.9 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Rust, digest
+0.55 ms, 1.09× the best">1.1</td></tr><tr><th scope="row">Go</th><td class="h1" data-tip="Go, mix
+1.6 ms, 1.07× the best">1.1</td><td class="h1" data-tip="Go, nbody
+1.5 ms, 1.3× the best">1.3</td><td class="h1" data-tip="Go, matrix
+1.2 ms, 1.2× the best">1.2</td><td class="h1" data-tip="Go, sieve
+2.3 ms, 1.2× the best">1.2</td><td class="h5" data-tip="Go, sort
+18.4 ms, 10× the best">10</td><td class="h1" data-tip="Go, words
+5.7 ms, 1.07× the best">1.1</td><td class="h3" data-tip="Go, route
+5.2 ms, 3.7× the best">3.7</td><td class="h2" data-tip="Go, life
+2.6 ms, 1.9× the best">1.9</td><td class="h3" data-tip="Go, trees
+4.6 ms, 3.5× the best">3.5</td><td class="h1" data-tip="Go, shapes
+3.7 ms, 1.07× the best">1.1</td><td class="h3" data-tip="Go, lru
+7.6 ms, 3.6× the best">3.6</td><td class="h3" data-tip="Go, snapshots
+8.5 ms, 2.1× the best">2.1</td><td class="h2" data-tip="Go, parse
+4.0 ms, 1.9× the best">1.9</td><td class="h1" data-tip="Go, vm
+2.2 ms, 1.4× the best">1.4</td><td class="h3" data-tip="Go, markdown
+2.2 ms, 3.6× the best">3.6</td><td class="h2" data-tip="Go, squeeze
+2.2 ms, 1.6× the best">1.6</td><td class="h5" data-tip="Go, regex
+15.4 ms, 13× the best">13</td><td class="h2" data-tip="Go, bigint
+2.6 ms, 1.7× the best">1.7</td><td class="h3" data-tip="Go, json
+6.7 ms, 2.3× the best">2.3</td><td class="h3" data-tip="Go, digest
+1.3 ms, 2.7× the best">2.7</td></tr><tr><th scope="row">Zig</th><td class="h0" data-tip="Zig, mix
+1.5 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Zig, nbody
+1.3 ms, 1.1× the best">1.1</td><td class="h1" data-tip="Zig, matrix
+1.0 ms, 1.05× the best">1.1</td><td class="h1" data-tip="Zig, sieve
+2.1 ms, 1.07× the best">1.1</td><td class="h3" data-tip="Zig, sort
+5.5 ms, 3.1× the best">3.1</td><td class="h0" data-tip="Zig, words
+5.3 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Zig, route
+1.8 ms, 1.3× the best">1.3</td><td class="h0" data-tip="Zig, life
+1.4 ms, 1.04× the best">1.0</td><td class="h3" data-tip="Zig, trees
+4.9 ms, 3.7× the best">3.7</td><td class="h0" data-tip="Zig, shapes
+3.6 ms, 1.02× the best">1.0</td><td class="h3" data-tip="Zig, lru
+8.3 ms, 3.9× the best">3.9</td><td class="h2" data-tip="Zig, snapshots
+6.0 ms, 1.5× the best">1.5</td><td class="h1" data-tip="Zig, parse
+2.2 ms, 1.07× the best">1.1</td><td class="h1" data-tip="Zig, vm
+1.8 ms, 1.1× the best">1.1</td><td class="h0" data-tip="Zig, markdown
+0.63 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Zig, squeeze
+1.8 ms, 1.3× the best">1.3</td><td class="h0" data-tip="Zig, regex
+1.2 ms, 1.00× the best">1.0</td><td class="h5" data-tip="Zig, bigint
+13.3 ms, 8.8× the best">8.8</td><td class="h1" data-tip="Zig, json
+3.5 ms, 1.2× the best">1.2</td><td class="h0" data-tip="Zig, digest
+0.52 ms, 1.04× the best">1.0</td></tr><tr><th scope="row">Python (CPython)</th><td class="h7" data-tip="Python (CPython), mix
+351 ms, 236× the best">236</td><td class="h7" data-tip="Python (CPython), nbody
+87.6 ms, 76× the best">76</td><td class="h7" data-tip="Python (CPython), matrix
+86.9 ms, 90× the best">90</td><td class="h7" data-tip="Python (CPython), sieve
+126 ms, 63× the best">63</td><td class="h7" data-tip="Python (CPython), sort
+144 ms, 81× the best">81</td><td class="h6" data-tip="Python (CPython), words
+104 ms, 20× the best">20</td><td class="h7" data-tip="Python (CPython), route
+84.3 ms, 60× the best">60</td><td class="h7" data-tip="Python (CPython), life
+52.0 ms, 38× the best">38</td><td class="h7" data-tip="Python (CPython), trees
+70.5 ms, 53× the best">53</td><td class="h7" data-tip="Python (CPython), shapes
+220 ms, 63× the best">63</td><td class="h6" data-tip="Python (CPython), lru
+60.8 ms, 28× the best">28</td><td class="h7" data-tip="Python (CPython), snapshots
+135 ms, 34× the best">34</td><td class="h7" data-tip="Python (CPython), parse
+230 ms, 110× the best">110</td><td class="h7" data-tip="Python (CPython), vm
+223 ms, 144× the best">144</td><td class="h7" data-tip="Python (CPython), markdown
+52.4 ms, 83× the best">83</td><td class="h7" data-tip="Python (CPython), squeeze
+106 ms, 77× the best">77</td><td class="h7" data-tip="Python (CPython), regex
+68.0 ms, 55× the best">55</td><td class="h6" data-tip="Python (CPython), bigint
+29.5 ms, 20× the best">20</td><td class="h5" data-tip="Python (CPython), json
+30.9 ms, 11× the best">11</td><td class="h7" data-tip="Python (CPython), digest
+87.6 ms, 174× the best">174</td></tr><tr><th scope="row">JavaScript (Bun)</th><td class="h0" data-tip="JavaScript (Bun), mix
+1.5 ms, 1.02× the best">1.0</td><td class="h3" data-tip="JavaScript (Bun), nbody
+3.1 ms, 2.7× the best">2.7</td><td class="h2" data-tip="JavaScript (Bun), matrix
+1.8 ms, 1.8× the best">1.8</td><td class="h2" data-tip="JavaScript (Bun), sieve
+3.1 ms, 1.6× the best">1.6</td><td class="h5" data-tip="JavaScript (Bun), sort
+24.0 ms, 13× the best">13</td><td class="h3" data-tip="JavaScript (Bun), words
+12.3 ms, 2.3× the best">2.3</td><td class="h5" data-tip="JavaScript (Bun), route
+11.8 ms, 8.3× the best">8.3</td><td class="h2" data-tip="JavaScript (Bun), life
+2.3 ms, 1.6× the best">1.6</td><td class="h3" data-tip="JavaScript (Bun), trees
+4.5 ms, 3.4× the best">3.4</td><td class="h1" data-tip="JavaScript (Bun), shapes
+4.5 ms, 1.3× the best">1.3</td><td class="h4" data-tip="JavaScript (Bun), lru
+15.3 ms, 7.2× the best">7.2</td><td class="h2" data-tip="JavaScript (Bun), snapshots
+7.8 ms, 2.0× the best">2.0</td><td class="h5" data-tip="JavaScript (Bun), parse
+22.8 ms, 11× the best">11</td><td class="h3" data-tip="JavaScript (Bun), vm
+3.1 ms, 2.0× the best">2.0</td><td class="h4" data-tip="JavaScript (Bun), markdown
+3.7 ms, 5.9× the best">5.9</td><td class="h4" data-tip="JavaScript (Bun), squeeze
+6.1 ms, 4.5× the best">4.5</td><td class="h4" data-tip="JavaScript (Bun), regex
+5.1 ms, 4.2× the best">4.2</td><td class="h3" data-tip="JavaScript (Bun), bigint
+5.9 ms, 3.9× the best">3.9</td><td class="h2" data-tip="JavaScript (Bun), json
+5.0 ms, 1.7× the best">1.7</td><td class="h5" data-tip="JavaScript (Bun), digest
+5.1 ms, 10× the best">10</td></tr><tr><th scope="row">hd-lang</th><td class="h1" data-tip="hd-lang, mix
+2.1 ms, 1.4× the best">1.4</td><td class="h2" data-tip="hd-lang, nbody
+2.2 ms, 1.9× the best">1.9</td><td class="h3" data-tip="hd-lang, matrix
+2.1 ms, 2.2× the best">2.2</td><td class="h2" data-tip="hd-lang, sieve
+3.0 ms, 1.5× the best">1.5</td><td class="h3" data-tip="hd-lang, sort
+4.9 ms, 2.7× the best">2.7</td><td class="h1" data-tip="hd-lang, words
+6.6 ms, 1.2× the best">1.2</td><td class="h3" data-tip="hd-lang, route
+4.9 ms, 3.5× the best">3.5</td><td class="h2" data-tip="hd-lang, life
+2.5 ms, 1.8× the best">1.8</td><td class="h3" data-tip="hd-lang, trees
+3.7 ms, 2.8× the best">2.8</td><td class="h3" data-tip="hd-lang, shapes
+8.1 ms, 2.3× the best">2.3</td><td class="h2" data-tip="hd-lang, lru
+3.9 ms, 1.8× the best">1.8</td><td class="h4" data-tip="hd-lang, snapshots
+16.9 ms, 4.2× the best">4.2</td><td class="h3" data-tip="hd-lang, parse
+4.9 ms, 2.3× the best">2.3</td><td class="h3" data-tip="hd-lang, vm
+5.7 ms, 3.7× the best">3.7</td><td class="h4" data-tip="hd-lang, markdown
+4.4 ms, 7.0× the best">7.0</td><td class="h3" data-tip="hd-lang, squeeze
+3.2 ms, 2.4× the best">2.4</td><td class="h4" data-tip="hd-lang, regex
+7.1 ms, 5.8× the best">5.8</td><td class="h5" data-tip="hd-lang, bigint
+15.0 ms, 10× the best">10</td><td class="h3" data-tip="hd-lang, json
+6.5 ms, 2.2× the best">2.2</td><td class="h4" data-tip="hd-lang, digest
+3.8 ms, 7.6× the best">7.6</td></tr><tr><th scope="row">Ruby (CRuby)</th><td class="h7" data-tip="Ruby (CRuby), mix
+141 ms, 95× the best">95</td><td class="h7" data-tip="Ruby (CRuby), nbody
+103 ms, 89× the best">89</td><td class="h7" data-tip="Ruby (CRuby), matrix
+73.9 ms, 76× the best">76</td><td class="h7" data-tip="Ruby (CRuby), sieve
+113 ms, 57× the best">57</td><td class="h7" data-tip="Ruby (CRuby), sort
+352 ms, 198× the best">198</td><td class="h6" data-tip="Ruby (CRuby), words
+107 ms, 20× the best">20</td><td class="h7" data-tip="Ruby (CRuby), route
+78.7 ms, 56× the best">56</td><td class="h7" data-tip="Ruby (CRuby), life
+55.4 ms, 40× the best">40</td><td class="h6" data-tip="Ruby (CRuby), trees
+25.1 ms, 19× the best">19</td><td class="h6" data-tip="Ruby (CRuby), shapes
+98.1 ms, 28× the best">28</td><td class="h5" data-tip="Ruby (CRuby), lru
+31.7 ms, 15× the best">15</td><td class="h5" data-tip="Ruby (CRuby), snapshots
+47.1 ms, 12× the best">12</td><td class="h7" data-tip="Ruby (CRuby), parse
+450 ms, 216× the best">216</td><td class="h7" data-tip="Ruby (CRuby), vm
+149 ms, 96× the best">96</td><td class="h7" data-tip="Ruby (CRuby), markdown
+62.8 ms, 100× the best">100</td><td class="h7" data-tip="Ruby (CRuby), squeeze
+73.6 ms, 54× the best">54</td><td class="h7" data-tip="Ruby (CRuby), regex
+90.2 ms, 73× the best">73</td><td class="h5" data-tip="Ruby (CRuby), bigint
+16.9 ms, 11× the best">11</td><td class="h4" data-tip="Ruby (CRuby), json
+19.7 ms, 6.8× the best">6.8</td><td class="h7" data-tip="Ruby (CRuby), digest
+55.0 ms, 109× the best">109</td></tr><tr><th scope="row">Ruby (YJIT)</th><td class="h7" data-tip="Ruby (YJIT), mix
+139 ms, 94× the best">94</td><td class="h7" data-tip="Ruby (YJIT), nbody
+54.0 ms, 47× the best">47</td><td class="h6" data-tip="Ruby (YJIT), matrix
+25.5 ms, 26× the best">26</td><td class="h7" data-tip="Ruby (YJIT), sieve
+70.3 ms, 35× the best">35</td><td class="h7" data-tip="Ruby (YJIT), sort
+340 ms, 191× the best">191</td><td class="h5" data-tip="Ruby (YJIT), words
+66.6 ms, 12× the best">12</td><td class="h6" data-tip="Ruby (YJIT), route
+42.3 ms, 30× the best">30</td><td class="h6" data-tip="Ruby (YJIT), life
+31.4 ms, 23× the best">23</td><td class="h4" data-tip="Ruby (YJIT), trees
+7.2 ms, 5.5× the best">5.5</td><td class="h5" data-tip="Ruby (YJIT), shapes
+35.4 ms, 10× the best">10</td><td class="h4" data-tip="Ruby (YJIT), lru
+13.6 ms, 6.4× the best">6.4</td><td class="h4" data-tip="Ruby (YJIT), snapshots
+24.2 ms, 6.1× the best">6.1</td><td class="h7" data-tip="Ruby (YJIT), parse
+337 ms, 162× the best">162</td><td class="h7" data-tip="Ruby (YJIT), vm
+85.3 ms, 55× the best">55</td><td class="h7" data-tip="Ruby (YJIT), markdown
+39.7 ms, 63× the best">63</td><td class="h6" data-tip="Ruby (YJIT), squeeze
+38.5 ms, 28× the best">28</td><td class="h7" data-tip="Ruby (YJIT), regex
+67.3 ms, 55× the best">55</td><td class="h4" data-tip="Ruby (YJIT), bigint
+10.8 ms, 7.2× the best">7.2</td><td class="h3" data-tip="Ruby (YJIT), json
+11.1 ms, 3.8× the best">3.8</td><td class="h7" data-tip="Ruby (YJIT), digest
+34.7 ms, 69× the best">69</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td class="h0" data-tip="JavaScript (Node.js), mix
+1.5 ms, 1.02× the best">1.0</td><td class="h3" data-tip="JavaScript (Node.js), nbody
+2.4 ms, 2.1× the best">2.1</td><td class="h4" data-tip="JavaScript (Node.js), matrix
+6.9 ms, 7.1× the best">7.1</td><td class="h2" data-tip="JavaScript (Node.js), sieve
+3.8 ms, 1.9× the best">1.9</td><td class="h6" data-tip="JavaScript (Node.js), sort
+36.8 ms, 21× the best">21</td><td class="h4" data-tip="JavaScript (Node.js), words
+24.5 ms, 4.6× the best">4.6</td><td class="h6" data-tip="JavaScript (Node.js), route
+24.1 ms, 17× the best">17</td><td class="h3" data-tip="JavaScript (Node.js), life
+5.0 ms, 3.6× the best">3.6</td><td class="h2" data-tip="JavaScript (Node.js), trees
+2.1 ms, 1.6× the best">1.6</td><td class="h1" data-tip="JavaScript (Node.js), shapes
+4.4 ms, 1.3× the best">1.3</td><td class="h5" data-tip="JavaScript (Node.js), lru
+19.6 ms, 9.2× the best">9.2</td><td class="h2" data-tip="JavaScript (Node.js), snapshots
+7.1 ms, 1.8× the best">1.8</td><td class="h5" data-tip="JavaScript (Node.js), parse
+24.5 ms, 12× the best">12</td><td class="h3" data-tip="JavaScript (Node.js), vm
+4.5 ms, 2.9× the best">2.9</td><td class="h4" data-tip="JavaScript (Node.js), markdown
+3.4 ms, 5.4× the best">5.4</td><td class="h4" data-tip="JavaScript (Node.js), squeeze
+8.0 ms, 5.9× the best">5.9</td><td class="h4" data-tip="JavaScript (Node.js), regex
+6.5 ms, 5.3× the best">5.3</td><td class="h3" data-tip="JavaScript (Node.js), bigint
+5.3 ms, 3.5× the best">3.5</td><td class="h3" data-tip="JavaScript (Node.js), json
+6.6 ms, 2.3× the best">2.3</td><td class="h7" data-tip="JavaScript (Node.js), digest
+20.1 ms, 40× the best">40</td></tr><tr><th scope="row">Python (PyPy)</th><td class="h2" data-tip="Python (PyPy), mix
+2.8 ms, 1.9× the best">1.9</td><td class="h4" data-tip="Python (PyPy), nbody
+5.0 ms, 4.4× the best">4.4</td><td class="h4" data-tip="Python (PyPy), matrix
+6.3 ms, 6.5× the best">6.5</td><td class="h4" data-tip="Python (PyPy), sieve
+8.0 ms, 4.0× the best">4.0</td><td class="h7" data-tip="Python (PyPy), sort
+97.1 ms, 55× the best">55</td><td class="h4" data-tip="Python (PyPy), words
+25.9 ms, 4.8× the best">4.8</td><td class="h6" data-tip="Python (PyPy), route
+28.1 ms, 20× the best">20</td><td class="h5" data-tip="Python (PyPy), life
+11.1 ms, 8.1× the best">8.1</td><td class="h4" data-tip="Python (PyPy), trees
+8.2 ms, 6.2× the best">6.2</td><td class="h6" data-tip="Python (PyPy), shapes
+84.5 ms, 24× the best">24</td><td class="h3" data-tip="Python (PyPy), lru
+6.1 ms, 2.9× the best">2.9</td><td class="h5" data-tip="Python (PyPy), snapshots
+47.1 ms, 12× the best">12</td><td class="h7" data-tip="Python (PyPy), parse
+210 ms, 101× the best">101</td><td class="h6" data-tip="Python (PyPy), vm
+25.2 ms, 16× the best">16</td><td class="h5" data-tip="Python (PyPy), markdown
+6.2 ms, 9.9× the best">9.9</td><td class="h4" data-tip="Python (PyPy), squeeze
+6.8 ms, 5.0× the best">5.0</td><td class="h5" data-tip="Python (PyPy), regex
+17.8 ms, 14× the best">14</td><td class="h3" data-tip="Python (PyPy), bigint
+5.9 ms, 3.9× the best">3.9</td><td class="h4" data-tip="Python (PyPy), json
+12.4 ms, 4.3× the best">4.3</td><td class="h5" data-tip="Python (PyPy), digest
+6.4 ms, 13× the best">13</td></tr><tr><th scope="row">Java</th><td class="h0" data-tip="Java, mix
+1.5 ms, 1.02× the best">1.0</td><td class="h2" data-tip="Java, nbody
+2.1 ms, 1.9× the best">1.9</td><td class="h1" data-tip="Java, matrix
+1.0 ms, 1.08× the best">1.1</td><td class="h1" data-tip="Java, sieve
+2.6 ms, 1.3× the best">1.3</td><td class="h4" data-tip="Java, sort
+14.2 ms, 8.0× the best">8.0</td><td class="h1" data-tip="Java, words
+6.1 ms, 1.1× the best">1.1</td><td class="h4" data-tip="Java, route
+6.2 ms, 4.4× the best">4.4</td><td class="h1" data-tip="Java, life
+2.1 ms, 1.5× the best">1.5</td><td class="h0" data-tip="Java, trees
+1.3 ms, 1.00× the best">1.0</td><td class="h2" data-tip="Java, shapes
+5.3 ms, 1.5× the best">1.5</td><td class="h1" data-tip="Java, lru
+2.6 ms, 1.2× the best">1.2</td><td class="h0" data-tip="Java, snapshots
+4.0 ms, 1.00× the best">1.0</td><td class="h2" data-tip="Java, parse
+3.5 ms, 1.7× the best">1.7</td><td class="h2" data-tip="Java, vm
+2.7 ms, 1.7× the best">1.7</td><td class="h3" data-tip="Java, markdown
+1.5 ms, 2.4× the best">2.4</td><td class="h1" data-tip="Java, squeeze
+1.7 ms, 1.3× the best">1.3</td><td class="h4" data-tip="Java, regex
+5.7 ms, 4.6× the best">4.6</td><td class="h4" data-tip="Java, bigint
+9.7 ms, 6.4× the best">6.4</td><td class="h1" data-tip="Java, json
+4.4 ms, 1.5× the best">1.5</td><td class="h0" data-tip="Java, digest
+0.50 ms, 1.00× the best">1.0</td></tr></tbody></table><table class="heat first"><thead><tr><td></td><th scope="colgroup" colspan="4" class="group">Numbers</th><th scope="colgroup" colspan="4" class="group">Data</th><th scope="colgroup" colspan="4" class="group">Objects</th><th scope="colgroup" colspan="4" class="group">Text and tools</th><th scope="colgroup" colspan="4" class="group">Library</th></tr><tr><td></td><th scope="col" class="turn">mix</th><th scope="col" class="turn">nbody</th><th scope="col" class="turn">matrix</th><th scope="col" class="turn">sieve</th><th scope="col" class="turn">sort</th><th scope="col" class="turn">words</th><th scope="col" class="turn">route</th><th scope="col" class="turn">life</th><th scope="col" class="turn">trees</th><th scope="col" class="turn">shapes</th><th scope="col" class="turn">lru</th><th scope="col" class="turn">snapshots</th><th scope="col" class="turn">parse</th><th scope="col" class="turn">vm</th><th scope="col" class="turn">markdown</th><th scope="col" class="turn">squeeze</th><th scope="col" class="turn">regex</th><th scope="col" class="turn">bigint</th><th scope="col" class="turn">json</th><th scope="col" class="turn">digest</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td class="h1" data-tip="C (GCC), mix
+3.0 ms, 1.5× the best">1.5</td><td class="h1" data-tip="C (GCC), nbody
+2.9 ms, 1.5× the best">1.5</td><td class="h2" data-tip="C (GCC), matrix
+2.8 ms, 1.5× the best">1.5</td><td class="h1" data-tip="C (GCC), sieve
+3.9 ms, 1.2× the best">1.2</td><td class="h3" data-tip="C (GCC), sort
+8.4 ms, 2.6× the best">2.6</td><td class="h2" data-tip="C (GCC), words
+10.4 ms, 1.6× the best">1.6</td><td class="h1" data-tip="C (GCC), route
+4.1 ms, 1.4× the best">1.4</td><td class="h2" data-tip="C (GCC), life
+3.2 ms, 1.6× the best">1.6</td><td class="h1" data-tip="C (GCC), trees
+6.6 ms, 1.2× the best">1.2</td><td class="h1" data-tip="C (GCC), shapes
+5.1 ms, 1.2× the best">1.2</td><td class="h2" data-tip="C (GCC), lru
+5.6 ms, 1.8× the best">1.8</td><td class="h0" data-tip="C (GCC), snapshots
+7.5 ms, 1.00× the best">1.0</td><td class="h2" data-tip="C (GCC), parse
+4.3 ms, 1.6× the best">1.6</td><td class="h2" data-tip="C (GCC), vm
+4.2 ms, 1.7× the best">1.7</td><td class="h3" data-tip="C (GCC), markdown
+5.3 ms, 3.4× the best">3.4</td><td class="h1" data-tip="C (GCC), squeeze
+3.1 ms, 1.2× the best">1.2</td><td class="h4" data-tip="C (GCC), regex
+10.8 ms, 5.1× the best">5.1</td><td class="h0" data-tip="C (GCC), bigint
+3.3 ms, 1.00× the best">1.0</td><td class="h3" data-tip="C (GCC), json
+11.2 ms, 2.7× the best">2.7</td><td class="h3" data-tip="C (GCC), digest
+3.8 ms, 2.7× the best">2.7</td></tr><tr><th scope="row">C (Clang)</th><td class="h2" data-tip="C (Clang), mix
+3.5 ms, 1.7× the best">1.7</td><td class="h2" data-tip="C (Clang), nbody
+3.0 ms, 1.6× the best">1.6</td><td class="h1" data-tip="C (Clang), matrix
+2.6 ms, 1.4× the best">1.4</td><td class="h1" data-tip="C (Clang), sieve
+4.6 ms, 1.4× the best">1.4</td><td class="h3" data-tip="C (Clang), sort
+8.3 ms, 2.6× the best">2.6</td><td class="h2" data-tip="C (Clang), words
+10.3 ms, 1.6× the best">1.6</td><td class="h1" data-tip="C (Clang), route
+3.6 ms, 1.2× the best">1.2</td><td class="h1" data-tip="C (Clang), life
+3.1 ms, 1.5× the best">1.5</td><td class="h1" data-tip="C (Clang), trees
+7.0 ms, 1.2× the best">1.2</td><td class="h1" data-tip="C (Clang), shapes
+5.1 ms, 1.2× the best">1.2</td><td class="h2" data-tip="C (Clang), lru
+5.3 ms, 1.7× the best">1.7</td><td class="h0" data-tip="C (Clang), snapshots
+7.6 ms, 1.01× the best">1.0</td><td class="h1" data-tip="C (Clang), parse
+3.8 ms, 1.4× the best">1.4</td><td class="h1" data-tip="C (Clang), vm
+3.2 ms, 1.3× the best">1.3</td><td class="h3" data-tip="C (Clang), markdown
+4.8 ms, 3.2× the best">3.2</td><td class="h1" data-tip="C (Clang), squeeze
+3.0 ms, 1.2× the best">1.2</td><td class="h4" data-tip="C (Clang), regex
+10.9 ms, 5.1× the best">5.1</td><td class="h0" data-tip="C (Clang), bigint
+3.5 ms, 1.05× the best">1.0</td><td class="h3" data-tip="C (Clang), json
+11.2 ms, 2.6× the best">2.6</td><td class="h3" data-tip="C (Clang), digest
+3.9 ms, 2.8× the best">2.8</td></tr><tr><th scope="row">Rust</th><td class="h1" data-tip="Rust, mix
+2.5 ms, 1.2× the best">1.2</td><td class="h1" data-tip="Rust, nbody
+2.5 ms, 1.3× the best">1.3</td><td class="h1" data-tip="Rust, matrix
+2.1 ms, 1.2× the best">1.2</td><td class="h1" data-tip="Rust, sieve
+3.7 ms, 1.1× the best">1.1</td><td class="h0" data-tip="Rust, sort
+3.2 ms, 1.00× the best">1.0</td><td class="h2" data-tip="Rust, words
+10.2 ms, 1.6× the best">1.6</td><td class="h2" data-tip="Rust, route
+5.6 ms, 1.9× the best">1.9</td><td class="h2" data-tip="Rust, life
+3.5 ms, 1.7× the best">1.7</td><td class="h0" data-tip="Rust, trees
+5.8 ms, 1.02× the best">1.0</td><td class="h1" data-tip="Rust, shapes
+4.7 ms, 1.1× the best">1.1</td><td class="h0" data-tip="Rust, lru
+3.2 ms, 1.00× the best">1.0</td><td class="h2" data-tip="Rust, snapshots
+14.0 ms, 1.9× the best">1.9</td><td class="h1" data-tip="Rust, parse
+3.0 ms, 1.1× the best">1.1</td><td class="h1" data-tip="Rust, vm
+3.0 ms, 1.2× the best">1.2</td><td class="h3" data-tip="Rust, markdown
+4.0 ms, 2.6× the best">2.6</td><td class="h1" data-tip="Rust, squeeze
+2.8 ms, 1.1× the best">1.1</td><td class="h3" data-tip="Rust, regex
+6.3 ms, 3.0× the best">3.0</td><td class="h2" data-tip="Rust, bigint
+5.2 ms, 1.6× the best">1.6</td><td class="h1" data-tip="Rust, json
+4.5 ms, 1.06× the best">1.1</td><td class="h1" data-tip="Rust, digest
+1.8 ms, 1.2× the best">1.2</td></tr><tr><th scope="row">Go</th><td class="h2" data-tip="Go, mix
+3.1 ms, 1.5× the best">1.5</td><td class="h2" data-tip="Go, nbody
+3.1 ms, 1.6× the best">1.6</td><td class="h1" data-tip="Go, matrix
+2.7 ms, 1.5× the best">1.5</td><td class="h1" data-tip="Go, sieve
+4.2 ms, 1.3× the best">1.3</td><td class="h4" data-tip="Go, sort
+20.0 ms, 6.3× the best">6.3</td><td class="h1" data-tip="Go, words
+8.5 ms, 1.3× the best">1.3</td><td class="h3" data-tip="Go, route
+6.8 ms, 2.3× the best">2.3</td><td class="h2" data-tip="Go, life
+4.1 ms, 2.0× the best">2.0</td><td class="h0" data-tip="Go, trees
+5.8 ms, 1.01× the best">1.0</td><td class="h1" data-tip="Go, shapes
+5.3 ms, 1.2× the best">1.2</td><td class="h3" data-tip="Go, lru
+9.3 ms, 2.9× the best">2.9</td><td class="h1" data-tip="Go, snapshots
+9.8 ms, 1.3× the best">1.3</td><td class="h2" data-tip="Go, parse
+5.4 ms, 2.0× the best">2.0</td><td class="h2" data-tip="Go, vm
+4.0 ms, 1.6× the best">1.6</td><td class="h3" data-tip="Go, markdown
+4.0 ms, 2.6× the best">2.6</td><td class="h2" data-tip="Go, squeeze
+4.3 ms, 1.7× the best">1.7</td><td class="h4" data-tip="Go, regex
+17.0 ms, 8.0× the best">8.0</td><td class="h1" data-tip="Go, bigint
+4.6 ms, 1.4× the best">1.4</td><td class="h3" data-tip="Go, json
+9.2 ms, 2.2× the best">2.2</td><td class="h2" data-tip="Go, digest
+2.8 ms, 2.0× the best">2.0</td></tr><tr><th scope="row">Zig</th><td class="h0" data-tip="Zig, mix
+2.0 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, nbody
+1.9 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, matrix
+1.8 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, sieve
+3.2 ms, 1.00× the best">1.0</td><td class="h3" data-tip="Zig, sort
+6.5 ms, 2.1× the best">2.1</td><td class="h0" data-tip="Zig, words
+6.6 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, route
+2.9 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, life
+2.1 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, trees
+5.7 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, shapes
+4.3 ms, 1.00× the best">1.0</td><td class="h3" data-tip="Zig, lru
+9.1 ms, 2.9× the best">2.9</td><td class="h1" data-tip="Zig, snapshots
+7.9 ms, 1.06× the best">1.1</td><td class="h0" data-tip="Zig, parse
+2.7 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, vm
+2.4 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, markdown
+1.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, squeeze
+2.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, regex
+2.1 ms, 1.00× the best">1.0</td><td class="h4" data-tip="Zig, bigint
+14.1 ms, 4.2× the best">4.2</td><td class="h0" data-tip="Zig, json
+4.2 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, digest
+1.4 ms, 1.00× the best">1.0</td></tr><tr><th scope="row">Python (CPython)</th><td class="h7" data-tip="Python (CPython), mix
+386 ms, 190× the best">190</td><td class="h7" data-tip="Python (CPython), nbody
+121 ms, 63× the best">63</td><td class="h7" data-tip="Python (CPython), matrix
+120 ms, 65× the best">65</td><td class="h7" data-tip="Python (CPython), sieve
+159 ms, 50× the best">50</td><td class="h7" data-tip="Python (CPython), sort
+177 ms, 56× the best">56</td><td class="h6" data-tip="Python (CPython), words
+139 ms, 21× the best">21</td><td class="h7" data-tip="Python (CPython), route
+118 ms, 40× the best">40</td><td class="h7" data-tip="Python (CPython), life
+84.6 ms, 41× the best">41</td><td class="h6" data-tip="Python (CPython), trees
+101 ms, 18× the best">18</td><td class="h7" data-tip="Python (CPython), shapes
+255 ms, 60× the best">60</td><td class="h6" data-tip="Python (CPython), lru
+94.1 ms, 30× the best">30</td><td class="h6" data-tip="Python (CPython), snapshots
+157 ms, 21× the best">21</td><td class="h7" data-tip="Python (CPython), parse
+263 ms, 97× the best">97</td><td class="h7" data-tip="Python (CPython), vm
+257 ms, 105× the best">105</td><td class="h7" data-tip="Python (CPython), markdown
+85.8 ms, 56× the best">56</td><td class="h7" data-tip="Python (CPython), squeeze
+139 ms, 55× the best">55</td><td class="h7" data-tip="Python (CPython), regex
+102 ms, 48× the best">48</td><td class="h6" data-tip="Python (CPython), bigint
+62.1 ms, 19× the best">19</td><td class="h5" data-tip="Python (CPython), json
+66.6 ms, 16× the best">16</td><td class="h7" data-tip="Python (CPython), digest
+125 ms, 89× the best">89</td></tr><tr><th scope="row">JavaScript (Bun)</th><td class="h5" data-tip="JavaScript (Bun), mix
+22.9 ms, 11× the best">11</td><td class="h5" data-tip="JavaScript (Bun), nbody
+26.2 ms, 14× the best">14</td><td class="h6" data-tip="JavaScript (Bun), matrix
+29.6 ms, 16× the best">16</td><td class="h5" data-tip="JavaScript (Bun), sieve
+25.8 ms, 8.0× the best">8.0</td><td class="h5" data-tip="JavaScript (Bun), sort
+47.8 ms, 15× the best">15</td><td class="h4" data-tip="JavaScript (Bun), words
+41.6 ms, 6.3× the best">6.3</td><td class="h5" data-tip="JavaScript (Bun), route
+36.9 ms, 13× the best">13</td><td class="h5" data-tip="JavaScript (Bun), life
+28.2 ms, 14× the best">14</td><td class="h4" data-tip="JavaScript (Bun), trees
+25.1 ms, 4.4× the best">4.4</td><td class="h4" data-tip="JavaScript (Bun), shapes
+31.5 ms, 7.4× the best">7.4</td><td class="h5" data-tip="JavaScript (Bun), lru
+42.6 ms, 13× the best">13</td><td class="h4" data-tip="JavaScript (Bun), snapshots
+37.0 ms, 5.0× the best">5.0</td><td class="h6" data-tip="JavaScript (Bun), parse
+50.6 ms, 19× the best">19</td><td class="h5" data-tip="JavaScript (Bun), vm
+27.1 ms, 11× the best">11</td><td class="h6" data-tip="JavaScript (Bun), markdown
+26.4 ms, 17× the best">17</td><td class="h5" data-tip="JavaScript (Bun), squeeze
+40.2 ms, 16× the best">16</td><td class="h5" data-tip="JavaScript (Bun), regex
+30.1 ms, 14× the best">14</td><td class="h5" data-tip="JavaScript (Bun), bigint
+30.6 ms, 9.2× the best">9.2</td><td class="h4" data-tip="JavaScript (Bun), json
+25.0 ms, 5.9× the best">5.9</td><td class="h6" data-tip="JavaScript (Bun), digest
+29.4 ms, 21× the best">21</td></tr><tr><th scope="row">hd-lang</th><td class="h5" data-tip="hd-lang, mix
+20.0 ms, 9.8× the best">9.8</td><td class="h5" data-tip="hd-lang, nbody
+28.9 ms, 15× the best">15</td><td class="h5" data-tip="hd-lang, matrix
+24.2 ms, 13× the best">13</td><td class="h5" data-tip="hd-lang, sieve
+25.9 ms, 8.1× the best">8.1</td><td class="h5" data-tip="hd-lang, sort
+28.6 ms, 9.0× the best">9.0</td><td class="h4" data-tip="hd-lang, words
+34.4 ms, 5.2× the best">5.2</td><td class="h5" data-tip="hd-lang, route
+28.0 ms, 9.5× the best">9.5</td><td class="h5" data-tip="hd-lang, life
+22.8 ms, 11× the best">11</td><td class="h4" data-tip="hd-lang, trees
+26.2 ms, 4.6× the best">4.6</td><td class="h4" data-tip="hd-lang, shapes
+30.2 ms, 7.1× the best">7.1</td><td class="h5" data-tip="hd-lang, lru
+26.2 ms, 8.2× the best">8.2</td><td class="h4" data-tip="hd-lang, snapshots
+51.8 ms, 6.9× the best">6.9</td><td class="h5" data-tip="hd-lang, parse
+23.6 ms, 8.7× the best">8.7</td><td class="h5" data-tip="hd-lang, vm
+29.1 ms, 12× the best">12</td><td class="h5" data-tip="hd-lang, markdown
+21.9 ms, 14× the best">14</td><td class="h5" data-tip="hd-lang, squeeze
+28.3 ms, 11× the best">11</td><td class="h5" data-tip="hd-lang, regex
+27.4 ms, 13× the best">13</td><td class="h5" data-tip="hd-lang, bigint
+35.3 ms, 11× the best">11</td><td class="h4" data-tip="hd-lang, json
+29.8 ms, 7.0× the best">7.0</td><td class="h6" data-tip="hd-lang, digest
+25.7 ms, 18× the best">18</td></tr><tr><th scope="row">Ruby (CRuby)</th><td class="h7" data-tip="Ruby (CRuby), mix
+202 ms, 100× the best">100</td><td class="h7" data-tip="Ruby (CRuby), nbody
+154 ms, 81× the best">81</td><td class="h7" data-tip="Ruby (CRuby), matrix
+126 ms, 69× the best">69</td><td class="h7" data-tip="Ruby (CRuby), sieve
+167 ms, 52× the best">52</td><td class="h7" data-tip="Ruby (CRuby), sort
+407 ms, 128× the best">128</td><td class="h6" data-tip="Ruby (CRuby), words
+149 ms, 23× the best">23</td><td class="h7" data-tip="Ruby (CRuby), route
+139 ms, 47× the best">47</td><td class="h7" data-tip="Ruby (CRuby), life
+107 ms, 52× the best">52</td><td class="h5" data-tip="Ruby (CRuby), trees
+89.7 ms, 16× the best">16</td><td class="h7" data-tip="Ruby (CRuby), shapes
+156 ms, 37× the best">37</td><td class="h6" data-tip="Ruby (CRuby), lru
+85.1 ms, 27× the best">27</td><td class="h6" data-tip="Ruby (CRuby), snapshots
+131 ms, 18× the best">18</td><td class="h7" data-tip="Ruby (CRuby), parse
+516 ms, 190× the best">190</td><td class="h7" data-tip="Ruby (CRuby), vm
+201 ms, 82× the best">82</td><td class="h7" data-tip="Ruby (CRuby), markdown
+122 ms, 79× the best">79</td><td class="h7" data-tip="Ruby (CRuby), squeeze
+125 ms, 49× the best">49</td><td class="h7" data-tip="Ruby (CRuby), regex
+147 ms, 69× the best">69</td><td class="h6" data-tip="Ruby (CRuby), bigint
+73.5 ms, 22× the best">22</td><td class="h6" data-tip="Ruby (CRuby), json
+83.4 ms, 20× the best">20</td><td class="h7" data-tip="Ruby (CRuby), digest
+107 ms, 76× the best">76</td></tr><tr><th scope="row">Ruby (YJIT)</th><td class="h7" data-tip="Ruby (YJIT), mix
+219 ms, 108× the best">108</td><td class="h7" data-tip="Ruby (YJIT), nbody
+128 ms, 67× the best">67</td><td class="h7" data-tip="Ruby (YJIT), matrix
+95.7 ms, 52× the best">52</td><td class="h7" data-tip="Ruby (YJIT), sieve
+167 ms, 52× the best">52</td><td class="h7" data-tip="Ruby (YJIT), sort
+409 ms, 129× the best">129</td><td class="h6" data-tip="Ruby (YJIT), words
+133 ms, 20× the best">20</td><td class="h7" data-tip="Ruby (YJIT), route
+127 ms, 43× the best">43</td><td class="h7" data-tip="Ruby (YJIT), life
+104 ms, 50× the best">50</td><td class="h5" data-tip="Ruby (YJIT), trees
+87.8 ms, 15× the best">15</td><td class="h6" data-tip="Ruby (YJIT), shapes
+113 ms, 27× the best">27</td><td class="h6" data-tip="Ruby (YJIT), lru
+91.3 ms, 29× the best">29</td><td class="h6" data-tip="Ruby (YJIT), snapshots
+138 ms, 18× the best">18</td><td class="h7" data-tip="Ruby (YJIT), parse
+423 ms, 155× the best">155</td><td class="h7" data-tip="Ruby (YJIT), vm
+157 ms, 64× the best">64</td><td class="h7" data-tip="Ruby (YJIT), markdown
+123 ms, 80× the best">80</td><td class="h7" data-tip="Ruby (YJIT), squeeze
+109 ms, 43× the best">43</td><td class="h7" data-tip="Ruby (YJIT), regex
+145 ms, 68× the best">68</td><td class="h6" data-tip="Ruby (YJIT), bigint
+83.5 ms, 25× the best">25</td><td class="h6" data-tip="Ruby (YJIT), json
+84.5 ms, 20× the best">20</td><td class="h7" data-tip="Ruby (YJIT), digest
+106 ms, 75× the best">75</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td class="h6" data-tip="JavaScript (Node.js), mix
+42.1 ms, 21× the best">21</td><td class="h6" data-tip="JavaScript (Node.js), nbody
+49.7 ms, 26× the best">26</td><td class="h6" data-tip="JavaScript (Node.js), matrix
+49.1 ms, 27× the best">27</td><td class="h6" data-tip="JavaScript (Node.js), sieve
+53.2 ms, 17× the best">17</td><td class="h6" data-tip="JavaScript (Node.js), sort
+96.1 ms, 30× the best">30</td><td class="h5" data-tip="JavaScript (Node.js), words
+64.7 ms, 9.8× the best">9.8</td><td class="h6" data-tip="JavaScript (Node.js), route
+86.4 ms, 29× the best">29</td><td class="h6" data-tip="JavaScript (Node.js), life
+47.4 ms, 23× the best">23</td><td class="h5" data-tip="JavaScript (Node.js), trees
+50.9 ms, 9.0× the best">9.0</td><td class="h5" data-tip="JavaScript (Node.js), shapes
+49.1 ms, 12× the best">12</td><td class="h6" data-tip="JavaScript (Node.js), lru
+64.8 ms, 20× the best">20</td><td class="h5" data-tip="JavaScript (Node.js), snapshots
+71.5 ms, 9.6× the best">9.6</td><td class="h6" data-tip="JavaScript (Node.js), parse
+69.0 ms, 25× the best">25</td><td class="h6" data-tip="JavaScript (Node.js), vm
+51.3 ms, 21× the best">21</td><td class="h7" data-tip="JavaScript (Node.js), markdown
+60.5 ms, 39× the best">39</td><td class="h6" data-tip="JavaScript (Node.js), squeeze
+57.2 ms, 23× the best">23</td><td class="h6" data-tip="JavaScript (Node.js), regex
+52.2 ms, 24× the best">24</td><td class="h5" data-tip="JavaScript (Node.js), bigint
+49.8 ms, 15× the best">15</td><td class="h5" data-tip="JavaScript (Node.js), json
+49.5 ms, 12× the best">12</td><td class="h7" data-tip="JavaScript (Node.js), digest
+62.1 ms, 44× the best">44</td></tr><tr><th scope="row">Python (PyPy)</th><td class="h7" data-tip="Python (PyPy), mix
+118 ms, 58× the best">58</td><td class="h7" data-tip="Python (PyPy), nbody
+127 ms, 67× the best">67</td><td class="h7" data-tip="Python (PyPy), matrix
+129 ms, 70× the best">70</td><td class="h7" data-tip="Python (PyPy), sieve
+127 ms, 39× the best">39</td><td class="h7" data-tip="Python (PyPy), sort
+212 ms, 67× the best">67</td><td class="h6" data-tip="Python (PyPy), words
+163 ms, 25× the best">25</td><td class="h7" data-tip="Python (PyPy), route
+221 ms, 75× the best">75</td><td class="h7" data-tip="Python (PyPy), life
+154 ms, 75× the best">75</td><td class="h6" data-tip="Python (PyPy), trees
+157 ms, 28× the best">28</td><td class="h7" data-tip="Python (PyPy), shapes
+232 ms, 54× the best">54</td><td class="h7" data-tip="Python (PyPy), lru
+129 ms, 40× the best">40</td><td class="h6" data-tip="Python (PyPy), snapshots
+198 ms, 26× the best">26</td><td class="h7" data-tip="Python (PyPy), parse
+621 ms, 228× the best">228</td><td class="h7" data-tip="Python (PyPy), vm
+170 ms, 69× the best">69</td><td class="h7" data-tip="Python (PyPy), markdown
+185 ms, 121× the best">121</td><td class="h7" data-tip="Python (PyPy), squeeze
+136 ms, 54× the best">54</td><td class="h7" data-tip="Python (PyPy), regex
+186 ms, 87× the best">87</td><td class="h7" data-tip="Python (PyPy), bigint
+130 ms, 39× the best">39</td><td class="h7" data-tip="Python (PyPy), json
+179 ms, 42× the best">42</td><td class="h7" data-tip="Python (PyPy), digest
+140 ms, 99× the best">99</td></tr><tr><th scope="row">Java</th><td class="h6" data-tip="Java, mix
+52.2 ms, 26× the best">26</td><td class="h6" data-tip="Java, nbody
+60.2 ms, 32× the best">32</td><td class="h6" data-tip="Java, matrix
+53.0 ms, 29× the best">29</td><td class="h6" data-tip="Java, sieve
+53.3 ms, 17× the best">17</td><td class="h6" data-tip="Java, sort
+91.1 ms, 29× the best">29</td><td class="h5" data-tip="Java, words
+71.7 ms, 11× the best">11</td><td class="h6" data-tip="Java, route
+82.2 ms, 28× the best">28</td><td class="h6" data-tip="Java, life
+56.0 ms, 27× the best">27</td><td class="h5" data-tip="Java, trees
+52.1 ms, 9.2× the best">9.2</td><td class="h5" data-tip="Java, shapes
+56.3 ms, 13× the best">13</td><td class="h6" data-tip="Java, lru
+63.1 ms, 20× the best">20</td><td class="h4" data-tip="Java, snapshots
+52.6 ms, 7.0× the best">7.0</td><td class="h6" data-tip="Java, parse
+60.7 ms, 22× the best">22</td><td class="h6" data-tip="Java, vm
+56.4 ms, 23× the best">23</td><td class="h7" data-tip="Java, markdown
+89.2 ms, 58× the best">58</td><td class="h6" data-tip="Java, squeeze
+73.1 ms, 29× the best">29</td><td class="h7" data-tip="Java, regex
+93.4 ms, 44× the best">44</td><td class="h6" data-tip="Java, bigint
+87.4 ms, 26× the best">26</td><td class="h7" data-tip="Java, json
+404 ms, 96× the best">96</td><td class="h7" data-tip="Java, digest
+82.6 ms, 58× the best">58</td></tr></tbody></table><table class="heat memory"><thead><tr><td></td><th scope="colgroup" colspan="4" class="group">Numbers</th><th scope="colgroup" colspan="4" class="group">Data</th><th scope="colgroup" colspan="4" class="group">Objects</th><th scope="colgroup" colspan="4" class="group">Text and tools</th><th scope="colgroup" colspan="4" class="group">Library</th></tr><tr><td></td><th scope="col" class="turn">mix</th><th scope="col" class="turn">nbody</th><th scope="col" class="turn">matrix</th><th scope="col" class="turn">sieve</th><th scope="col" class="turn">sort</th><th scope="col" class="turn">words</th><th scope="col" class="turn">route</th><th scope="col" class="turn">life</th><th scope="col" class="turn">trees</th><th scope="col" class="turn">shapes</th><th scope="col" class="turn">lru</th><th scope="col" class="turn">snapshots</th><th scope="col" class="turn">parse</th><th scope="col" class="turn">vm</th><th scope="col" class="turn">markdown</th><th scope="col" class="turn">squeeze</th><th scope="col" class="turn">regex</th><th scope="col" class="turn">bigint</th><th scope="col" class="turn">json</th><th scope="col" class="turn">digest</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td class="h0" data-tip="C (GCC), mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), matrix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), sieve
+1.0 MiB, 1.00× the best">1.0</td><td class="h1" data-tip="C (GCC), sort
+1.3 MiB, 1.3× the best">1.3</td><td class="h3" data-tip="C (GCC), words
+3.3 MiB, 3.3× the best">3.3</td><td class="h0" data-tip="C (GCC), route
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), life
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="C (GCC), trees
+2.0 MiB, 2.0× the best">2.0</td><td class="h0" data-tip="C (GCC), shapes
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), lru
+1.0 MiB, 1.00× the best">1.0</td><td class="h4" data-tip="C (GCC), snapshots
+4.0 MiB, 4.0× the best">4.0</td><td class="h0" data-tip="C (GCC), parse
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), markdown
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), squeeze
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), regex
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (GCC), bigint
+1.0 MiB, 1.00× the best">1.0</td><td class="h4" data-tip="C (GCC), json
+4.5 MiB, 4.5× the best">4.5</td><td class="h3" data-tip="C (GCC), digest
+3.0 MiB, 3.0× the best">3.0</td></tr><tr><th scope="row">C (Clang)</th><td class="h0" data-tip="C (Clang), mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), matrix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), sieve
+1.0 MiB, 1.00× the best">1.0</td><td class="h1" data-tip="C (Clang), sort
+1.3 MiB, 1.3× the best">1.3</td><td class="h3" data-tip="C (Clang), words
+3.2 MiB, 3.2× the best">3.2</td><td class="h0" data-tip="C (Clang), route
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), life
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="C (Clang), trees
+2.0 MiB, 2.0× the best">2.0</td><td class="h0" data-tip="C (Clang), shapes
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), lru
+1.0 MiB, 1.00× the best">1.0</td><td class="h4" data-tip="C (Clang), snapshots
+4.0 MiB, 4.0× the best">4.0</td><td class="h0" data-tip="C (Clang), parse
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), markdown
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), squeeze
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), regex
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="C (Clang), bigint
+1.0 MiB, 1.00× the best">1.0</td><td class="h4" data-tip="C (Clang), json
+4.5 MiB, 4.5× the best">4.5</td><td class="h3" data-tip="C (Clang), digest
+3.0 MiB, 3.0× the best">3.0</td></tr><tr><th scope="row">Rust</th><td class="h0" data-tip="Rust, mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Rust, nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Rust, matrix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Rust, sieve
+1.0 MiB, 1.00× the best">1.0</td><td class="h2" data-tip="Rust, sort
+1.5 MiB, 1.5× the best">1.5</td><td class="h4" data-tip="Rust, words
+5.1 MiB, 5.1× the best">5.1</td><td class="h3" data-tip="Rust, route
+2.1 MiB, 2.1× the best">2.1</td><td class="h0" data-tip="Rust, life
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Rust, trees
+2.0 MiB, 2.0× the best">2.0</td><td class="h0" data-tip="Rust, shapes
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Rust, lru
+1.0 MiB, 1.00× the best">1.0</td><td class="h5" data-tip="Rust, snapshots
+8.4 MiB, 8.4× the best">8.4</td><td class="h0" data-tip="Rust, parse
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Rust, vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Rust, markdown
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Rust, squeeze
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Rust, regex
+2.3 MiB, 2.3× the best">2.3</td><td class="h0" data-tip="Rust, bigint
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Rust, json
+2.7 MiB, 2.7× the best">2.7</td><td class="h0" data-tip="Rust, digest
+1.0 MiB, 1.00× the best">1.0</td></tr><tr><th scope="row">Go</th><td class="h0" data-tip="Go, mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Go, nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h4" data-tip="Go, matrix
+5.9 MiB, 5.9× the best">5.9</td><td class="h4" data-tip="Go, sieve
+4.9 MiB, 4.9× the best">4.9</td><td class="h4" data-tip="Go, sort
+5.2 MiB, 5.2× the best">5.2</td><td class="h4" data-tip="Go, words
+5.4 MiB, 5.4× the best">5.4</td><td class="h4" data-tip="Go, route
+6.0 MiB, 6.0× the best">6.0</td><td class="h4" data-tip="Go, life
+5.6 MiB, 5.6× the best">5.6</td><td class="h4" data-tip="Go, trees
+6.1 MiB, 6.1× the best">6.1</td><td class="h1" data-tip="Go, shapes
+1.2 MiB, 1.2× the best">1.2</td><td class="h4" data-tip="Go, lru
+5.6 MiB, 5.6× the best">5.6</td><td class="h5" data-tip="Go, snapshots
+10.4 MiB, 10× the best">10</td><td class="h4" data-tip="Go, parse
+5.8 MiB, 5.8× the best">5.8</td><td class="h2" data-tip="Go, vm
+1.5 MiB, 1.5× the best">1.5</td><td class="h4" data-tip="Go, markdown
+5.9 MiB, 5.9× the best">5.9</td><td class="h4" data-tip="Go, squeeze
+5.5 MiB, 5.5× the best">5.5</td><td class="h4" data-tip="Go, regex
+5.8 MiB, 5.8× the best">5.8</td><td class="h4" data-tip="Go, bigint
+6.4 MiB, 6.4× the best">6.4</td><td class="h4" data-tip="Go, json
+6.3 MiB, 6.3× the best">6.3</td><td class="h4" data-tip="Go, digest
+5.1 MiB, 5.1× the best">5.1</td></tr><tr><th scope="row">Zig</th><td class="h0" data-tip="Zig, mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, matrix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, sieve
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, sort
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Zig, words
+3.5 MiB, 3.5× the best">3.5</td><td class="h0" data-tip="Zig, route
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, life
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Zig, trees
+2.0 MiB, 2.0× the best">2.0</td><td class="h0" data-tip="Zig, shapes
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, lru
+1.0 MiB, 1.00× the best">1.0</td><td class="h4" data-tip="Zig, snapshots
+4.1 MiB, 4.1× the best">4.1</td><td class="h0" data-tip="Zig, parse
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, markdown
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, squeeze
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, regex
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Zig, bigint
+1.0 MiB, 1.00× the best">1.0</td><td class="h2" data-tip="Zig, json
+1.6 MiB, 1.6× the best">1.6</td><td class="h0" data-tip="Zig, digest
+1.0 MiB, 1.00× the best">1.0</td></tr><tr><th scope="row">Python (CPython)</th><td class="h0" data-tip="Python (CPython), mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Python (CPython), nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h1" data-tip="Python (CPython), matrix
+1.2 MiB, 1.2× the best">1.2</td><td class="h0" data-tip="Python (CPython), sieve
+1.0 MiB, 1.00× the best">1.0</td><td class="h5" data-tip="Python (CPython), sort
+15.5 MiB, 16× the best">16</td><td class="h3" data-tip="Python (CPython), words
+3.6 MiB, 3.6× the best">3.6</td><td class="h5" data-tip="Python (CPython), route
+12.2 MiB, 12× the best">12</td><td class="h0" data-tip="Python (CPython), life
+1.0 MiB, 1.00× the best">1.0</td><td class="h4" data-tip="Python (CPython), trees
+6.2 MiB, 6.2× the best">6.2</td><td class="h0" data-tip="Python (CPython), shapes
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Python (CPython), lru
+1.0 MiB, 1.00× the best">1.0</td><td class="h5" data-tip="Python (CPython), snapshots
+14.3 MiB, 14× the best">14</td><td class="h0" data-tip="Python (CPython), parse
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Python (CPython), vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Python (CPython), markdown
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Python (CPython), squeeze
+1.0 MiB, 1.00× the best">1.0</td><td class="h2" data-tip="Python (CPython), regex
+1.6 MiB, 1.6× the best">1.6</td><td class="h0" data-tip="Python (CPython), bigint
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Python (CPython), json
+3.0 MiB, 3.0× the best">3.0</td><td class="h0" data-tip="Python (CPython), digest
+1.0 MiB, 1.00× the best">1.0</td></tr><tr><th scope="row">JavaScript (Bun)</th><td class="h4" data-tip="JavaScript (Bun), mix
+4.7 MiB, 4.7× the best">4.7</td><td class="h4" data-tip="JavaScript (Bun), nbody
+6.6 MiB, 6.6× the best">6.6</td><td class="h7" data-tip="JavaScript (Bun), matrix
+32.2 MiB, 32× the best">32</td><td class="h5" data-tip="JavaScript (Bun), sieve
+15.5 MiB, 16× the best">16</td><td class="h7" data-tip="JavaScript (Bun), sort
+33.9 MiB, 34× the best">34</td><td class="h7" data-tip="JavaScript (Bun), words
+38.4 MiB, 38× the best">38</td><td class="h6" data-tip="JavaScript (Bun), route
+31.2 MiB, 31× the best">31</td><td class="h6" data-tip="JavaScript (Bun), life
+22.0 MiB, 22× the best">22</td><td class="h6" data-tip="JavaScript (Bun), trees
+30.1 MiB, 30× the best">30</td><td class="h5" data-tip="JavaScript (Bun), shapes
+11.1 MiB, 11× the best">11</td><td class="h6" data-tip="JavaScript (Bun), lru
+31.8 MiB, 32× the best">32</td><td class="h7" data-tip="JavaScript (Bun), snapshots
+53.6 MiB, 54× the best">54</td><td class="h6" data-tip="JavaScript (Bun), parse
+16.0 MiB, 16× the best">16</td><td class="h4" data-tip="JavaScript (Bun), vm
+7.1 MiB, 7.1× the best">7.1</td><td class="h7" data-tip="JavaScript (Bun), markdown
+43.9 MiB, 44× the best">44</td><td class="h6" data-tip="JavaScript (Bun), squeeze
+30.1 MiB, 30× the best">30</td><td class="h7" data-tip="JavaScript (Bun), regex
+53.4 MiB, 53× the best">53</td><td class="h5" data-tip="JavaScript (Bun), bigint
+14.1 MiB, 14× the best">14</td><td class="h7" data-tip="JavaScript (Bun), json
+36.5 MiB, 36× the best">36</td><td class="h6" data-tip="JavaScript (Bun), digest
+24.9 MiB, 25× the best">25</td></tr><tr><th scope="row">hd-lang</th><td class="h0" data-tip="hd-lang, mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, matrix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, sieve
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, sort
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, words
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, route
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, life
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, trees
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, shapes
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, lru
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, snapshots
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, parse
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, markdown
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, squeeze
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, regex
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, bigint
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, json
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="hd-lang, digest
+1.0 MiB, 1.00× the best">1.0</td></tr><tr><th scope="row">Ruby (CRuby)</th><td class="h4" data-tip="Ruby (CRuby), mix
+4.6 MiB, 4.6× the best">4.6</td><td class="h0" data-tip="Ruby (CRuby), nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Ruby (CRuby), matrix
+2.8 MiB, 2.8× the best">2.8</td><td class="h7" data-tip="Ruby (CRuby), sieve
+61.0 MiB, 61× the best">61</td><td class="h6" data-tip="Ruby (CRuby), sort
+17.8 MiB, 18× the best">18</td><td class="h5" data-tip="Ruby (CRuby), words
+11.8 MiB, 12× the best">12</td><td class="h4" data-tip="Ruby (CRuby), route
+7.8 MiB, 7.8× the best">7.8</td><td class="h7" data-tip="Ruby (CRuby), life
+40.0 MiB, 40× the best">40</td><td class="h4" data-tip="Ruby (CRuby), trees
+4.9 MiB, 4.9× the best">4.9</td><td class="h4" data-tip="Ruby (CRuby), shapes
+4.6 MiB, 4.6× the best">4.6</td><td class="h3" data-tip="Ruby (CRuby), lru
+2.0 MiB, 2.0× the best">2.0</td><td class="h6" data-tip="Ruby (CRuby), snapshots
+27.6 MiB, 28× the best">28</td><td class="h3" data-tip="Ruby (CRuby), parse
+2.2 MiB, 2.2× the best">2.2</td><td class="h0" data-tip="Ruby (CRuby), vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h5" data-tip="Ruby (CRuby), markdown
+9.0 MiB, 9.0× the best">9.0</td><td class="h6" data-tip="Ruby (CRuby), squeeze
+25.0 MiB, 25× the best">25</td><td class="h4" data-tip="Ruby (CRuby), regex
+5.8 MiB, 5.8× the best">5.8</td><td class="h5" data-tip="Ruby (CRuby), bigint
+11.6 MiB, 12× the best">12</td><td class="h4" data-tip="Ruby (CRuby), json
+6.6 MiB, 6.6× the best">6.6</td><td class="h7" data-tip="Ruby (CRuby), digest
+36.8 MiB, 37× the best">37</td></tr><tr><th scope="row">Ruby (YJIT)</th><td class="h4" data-tip="Ruby (YJIT), mix
+4.6 MiB, 4.6× the best">4.6</td><td class="h0" data-tip="Ruby (YJIT), nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Ruby (YJIT), matrix
+2.9 MiB, 2.9× the best">2.9</td><td class="h7" data-tip="Ruby (YJIT), sieve
+76.0 MiB, 76× the best">76</td><td class="h6" data-tip="Ruby (YJIT), sort
+17.9 MiB, 18× the best">18</td><td class="h5" data-tip="Ruby (YJIT), words
+15.3 MiB, 15× the best">15</td><td class="h4" data-tip="Ruby (YJIT), route
+7.6 MiB, 7.6× the best">7.6</td><td class="h7" data-tip="Ruby (YJIT), life
+44.8 MiB, 45× the best">45</td><td class="h4" data-tip="Ruby (YJIT), trees
+4.9 MiB, 4.9× the best">4.9</td><td class="h4" data-tip="Ruby (YJIT), shapes
+4.7 MiB, 4.7× the best">4.7</td><td class="h3" data-tip="Ruby (YJIT), lru
+2.1 MiB, 2.1× the best">2.1</td><td class="h6" data-tip="Ruby (YJIT), snapshots
+27.8 MiB, 28× the best">28</td><td class="h3" data-tip="Ruby (YJIT), parse
+2.6 MiB, 2.6× the best">2.6</td><td class="h0" data-tip="Ruby (YJIT), vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h5" data-tip="Ruby (YJIT), markdown
+8.2 MiB, 8.2× the best">8.2</td><td class="h7" data-tip="Ruby (YJIT), squeeze
+36.4 MiB, 36× the best">36</td><td class="h4" data-tip="Ruby (YJIT), regex
+5.8 MiB, 5.8× the best">5.8</td><td class="h5" data-tip="Ruby (YJIT), bigint
+12.0 MiB, 12× the best">12</td><td class="h4" data-tip="Ruby (YJIT), json
+6.7 MiB, 6.7× the best">6.7</td><td class="h7" data-tip="Ruby (YJIT), digest
+44.4 MiB, 44× the best">44</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td class="h5" data-tip="JavaScript (Node.js), mix
+8.7 MiB, 8.7× the best">8.7</td><td class="h5" data-tip="JavaScript (Node.js), nbody
+9.7 MiB, 9.7× the best">9.7</td><td class="h5" data-tip="JavaScript (Node.js), matrix
+15.2 MiB, 15× the best">15</td><td class="h7" data-tip="JavaScript (Node.js), sieve
+71.6 MiB, 72× the best">72</td><td class="h7" data-tip="JavaScript (Node.js), sort
+88.5 MiB, 88× the best">88</td><td class="h7" data-tip="JavaScript (Node.js), words
+104 MiB, 104× the best">104</td><td class="h7" data-tip="JavaScript (Node.js), route
+155 MiB, 155× the best">155</td><td class="h6" data-tip="JavaScript (Node.js), life
+19.0 MiB, 19× the best">19</td><td class="h7" data-tip="JavaScript (Node.js), trees
+77.8 MiB, 78× the best">78</td><td class="h5" data-tip="JavaScript (Node.js), shapes
+8.6 MiB, 8.6× the best">8.6</td><td class="h6" data-tip="JavaScript (Node.js), lru
+19.9 MiB, 20× the best">20</td><td class="h7" data-tip="JavaScript (Node.js), snapshots
+153 MiB, 153× the best">153</td><td class="h6" data-tip="JavaScript (Node.js), parse
+30.7 MiB, 31× the best">31</td><td class="h4" data-tip="JavaScript (Node.js), vm
+7.7 MiB, 7.7× the best">7.7</td><td class="h7" data-tip="JavaScript (Node.js), markdown
+42.3 MiB, 42× the best">42</td><td class="h7" data-tip="JavaScript (Node.js), squeeze
+47.3 MiB, 47× the best">47</td><td class="h7" data-tip="JavaScript (Node.js), regex
+92.9 MiB, 93× the best">93</td><td class="h5" data-tip="JavaScript (Node.js), bigint
+9.1 MiB, 9.1× the best">9.1</td><td class="h7" data-tip="JavaScript (Node.js), json
+60.3 MiB, 60× the best">60</td><td class="h5" data-tip="JavaScript (Node.js), digest
+15.8 MiB, 16× the best">16</td></tr><tr><th scope="row">Python (PyPy)</th><td class="h3" data-tip="Python (PyPy), mix
+3.2 MiB, 3.2× the best">3.2</td><td class="h6" data-tip="Python (PyPy), nbody
+30.2 MiB, 30× the best">30</td><td class="h7" data-tip="Python (PyPy), matrix
+33.3 MiB, 33× the best">33</td><td class="h7" data-tip="Python (PyPy), sieve
+49.9 MiB, 50× the best">50</td><td class="h7" data-tip="Python (PyPy), sort
+54.8 MiB, 55× the best">55</td><td class="h7" data-tip="Python (PyPy), words
+194 MiB, 194× the best">194</td><td class="h7" data-tip="Python (PyPy), route
+140 MiB, 140× the best">140</td><td class="h7" data-tip="Python (PyPy), life
+48.8 MiB, 49× the best">49</td><td class="h7" data-tip="Python (PyPy), trees
+292 MiB, 292× the best">292</td><td class="h7" data-tip="Python (PyPy), shapes
+33.3 MiB, 33× the best">33</td><td class="h6" data-tip="Python (PyPy), lru
+30.9 MiB, 31× the best">31</td><td class="h7" data-tip="Python (PyPy), snapshots
+286 MiB, 286× the best">286</td><td class="h7" data-tip="Python (PyPy), parse
+46.7 MiB, 47× the best">47</td><td class="h6" data-tip="Python (PyPy), vm
+30.2 MiB, 30× the best">30</td><td class="h7" data-tip="Python (PyPy), markdown
+48.8 MiB, 49× the best">49</td><td class="h6" data-tip="Python (PyPy), squeeze
+31.6 MiB, 32× the best">32</td><td class="h7" data-tip="Python (PyPy), regex
+69.4 MiB, 69× the best">69</td><td class="h6" data-tip="Python (PyPy), bigint
+30.3 MiB, 30× the best">30</td><td class="h7" data-tip="Python (PyPy), json
+114 MiB, 114× the best">114</td><td class="h7" data-tip="Python (PyPy), digest
+75.6 MiB, 76× the best">76</td></tr><tr><th scope="row">Java</th><td class="h3" data-tip="Java, mix
+2.0 MiB, 2.0× the best">2.0</td><td class="h3" data-tip="Java, nbody
+2.7 MiB, 2.7× the best">2.7</td><td class="h7" data-tip="Java, matrix
+152 MiB, 152× the best">152</td><td class="h7" data-tip="Java, sieve
+143 MiB, 143× the best">143</td><td class="h7" data-tip="Java, sort
+126 MiB, 126× the best">126</td><td class="h7" data-tip="Java, words
+158 MiB, 158× the best">158</td><td class="h7" data-tip="Java, route
+164 MiB, 164× the best">164</td><td class="h7" data-tip="Java, life
+118 MiB, 118× the best">118</td><td class="h7" data-tip="Java, trees
+267 MiB, 267× the best">267</td><td class="h4" data-tip="Java, shapes
+4.5 MiB, 4.5× the best">4.5</td><td class="h7" data-tip="Java, lru
+154 MiB, 154× the best">154</td><td class="h7" data-tip="Java, snapshots
+206 MiB, 206× the best">206</td><td class="h7" data-tip="Java, parse
+35.4 MiB, 35× the best">35</td><td class="h4" data-tip="Java, vm
+5.9 MiB, 5.9× the best">5.9</td><td class="h7" data-tip="Java, markdown
+216 MiB, 216× the best">216</td><td class="h7" data-tip="Java, squeeze
+160 MiB, 160× the best">160</td><td class="h7" data-tip="Java, regex
+163 MiB, 163× the best">163</td><td class="h7" data-tip="Java, bigint
+275 MiB, 275× the best">275</td><td class="h7" data-tip="Java, json
+175 MiB, 175× the best">175</td><td class="h7" data-tip="Java, digest
+158 MiB, 158× the best">158</td></tr></tbody></table></div><p class="key">Times the best: &nbsp;<i class="h0">1</i><i class="h1">1.05</i><i class="h2">1.5</i><i class="h3">2</i><i class="h4">4</i><i class="h5">8</i><i class="h6">16</i><i class="h7">32+</i></p></div>
+<h2 id="tradeoffs">Trade-offs</h2>
+<p>Few implementations are good at everything. These charts show what is given up for what.</p>
+<div class="two"><section class="card"><h3>Peak speed and memory</h3><p>Lower left is better.</p><svg viewBox="0 0 560 400" role="img" aria-label="Peak speed against Memory, both logarithmic, lower is better"><line class="grid" x1="57.1" x2="57.1" y1="14" y2="356"/><text class="soft" x="57.1" y="372" text-anchor="middle">2</text><line class="grid" x1="162.3" x2="162.3" y1="14" y2="356"/><text class="soft" x="162.3" y="372" text-anchor="middle">5</text><line class="grid" x1="241.9" x2="241.9" y1="14" y2="356"/><text class="soft" x="241.9" y="372" text-anchor="middle">10</text><line class="grid" x1="321.5" x2="321.5" y1="14" y2="356"/><text class="soft" x="321.5" y="372" text-anchor="middle">20</text><line class="grid" x1="426.7" x2="426.7" y1="14" y2="356"/><text class="soft" x="426.7" y="372" text-anchor="middle">50</text><line class="grid" x1="506.3" x2="506.3" y1="14" y2="356"/><text class="soft" x="506.3" y="372" text-anchor="middle">100</text><line class="grid" x1="52" x2="536" y1="340.1" y2="340.1"/><text class="soft" x="44" y="344.1" text-anchor="end">1</text><line class="grid" x1="52" x2="536" y1="290.8" y2="290.8"/><text class="soft" x="44" y="294.8" text-anchor="end">2</text><line class="grid" x1="52" x2="536" y1="225.6" y2="225.6"/><text class="soft" x="44" y="229.6" text-anchor="end">5</text><line class="grid" x1="52" x2="536" y1="176.3" y2="176.3"/><text class="soft" x="44" y="180.3" text-anchor="end">10</text><line class="grid" x1="52" x2="536" y1="126.9" y2="126.9"/><text class="soft" x="44" y="130.9" text-anchor="end">20</text><line class="grid" x1="52" x2="536" y1="61.7" y2="61.7"/><text class="soft" x="44" y="65.7" text-anchor="end">50</text><text class="soft" x="294.0" y="394" text-anchor="middle">Peak speed, ms</text><text class="soft" transform="translate(12 178.0) rotate(-90)" text-anchor="middle">Memory, MiB</text><circle class="dot" cx="77.6" cy="326.5" r="6"/><circle class="hit" cx="77.6" cy="326.5" r="14" data-tip="Zig
+Peak speed: 2.4 ms
+Memory: 1.2 MiB"/><circle class="dot" cx="83.0" cy="313.8" r="6"/><circle class="hit" cx="83.0" cy="313.8" r="14" data-tip="Rust
+Peak speed: 2.5 ms
+Memory: 1.4 MiB"/><circle class="dot" cx="87.9" cy="318.4" r="6"/><circle class="hit" cx="87.9" cy="318.4" r="14" data-tip="C (Clang)
+Peak speed: 2.6 ms
+Memory: 1.4 MiB"/><circle class="dot" cx="93.2" cy="318.4" r="6"/><circle class="hit" cx="93.2" cy="318.4" r="14" data-tip="C (GCC)
+Peak speed: 2.7 ms
+Memory: 1.4 MiB"/><circle class="dot" cx="100.6" cy="35.4" r="6"/><circle class="hit" cx="100.6" cy="35.4" r="14" data-tip="Java
+Peak speed: 2.9 ms
+Memory: 72.4 MiB"/><circle class="dot" cx="125.4" cy="236.8" r="6"/><circle class="hit" cx="125.4" cy="236.8" r="14" data-tip="Go
+Peak speed: 3.6 ms
+Memory: 4.3 MiB"/><circle class="dot" cx="154.2" cy="340.1" r="6"/><circle class="hit" cx="154.2" cy="340.1" r="14" data-tip="hd-lang
+Peak speed: 4.7 ms
+Memory: 1.0 MiB"/><circle class="dot" cx="172.8" cy="119.6" r="6"/><circle class="hit" cx="172.8" cy="119.6" r="14" data-tip="JavaScript (Bun)
+Peak speed: 5.5 ms
+Memory: 22.2 MiB"/><circle class="dot" cx="205.6" cy="92.0" r="6"/><circle class="hit" cx="205.6" cy="92.0" r="14" data-tip="JavaScript (Node.js)
+Peak speed: 7.3 ms
+Memory: 32.7 MiB"/><circle class="dot" cx="285.7" cy="56.6" r="6"/><circle class="hit" cx="285.7" cy="56.6" r="14" data-tip="Python (PyPy)
+Peak speed: 14.6 ms
+Memory: 53.7 MiB"/><circle class="dot" cx="408.8" cy="190.0" r="6"/><circle class="hit" cx="408.8" cy="190.0" r="14" data-tip="Ruby (YJIT)
+Peak speed: 42.8 ms
+Memory: 8.2 MiB"/><circle class="dot" cx="474.2" cy="194.9" r="6"/><circle class="hit" cx="474.2" cy="194.9" r="14" data-tip="Ruby (CRuby)
+Peak speed: 75.6 ms
+Memory: 7.7 MiB"/><circle class="dot" cx="501.5" cy="294.5" r="6"/><circle class="hit" cx="501.5" cy="294.5" r="14" data-tip="Python (CPython)
+Peak speed: 95.9 ms
+Memory: 1.9 MiB"/><g pointer-events="none"><text x="68.0" y="346.5">Zig</text><text x="70.2" y="302.8">Rust</text><text x="103.2" y="322.4">C (GCC)</text><text x="110.6" y="39.4">Java</text><text x="135.4" y="240.8">Go</text><text x="164.2" y="344.1">hd-lang</text><text x="182.8" y="123.6">JavaScript (Bun)</text><text x="215.6" y="96.0">JavaScript (Node.js)</text><text x="295.7" y="60.6">Python (PyPy)</text><text x="328.4" y="194.0">Ruby (YJIT)</text><text x="435.8" y="183.9">Ruby (CRuby)</text><text x="389.1" y="298.5">Python (CPython)</text></g></svg></section><section class="card"><h3>Warm development loop and peak speed</h3><p>Lower left is better.</p><svg viewBox="0 0 560 400" role="img" aria-label="Warm development loop against Peak speed, both logarithmic, lower is better"><line class="grid" x1="116.0" x2="116.0" y1="14" y2="356"/><text class="soft" x="116.0" y="372" text-anchor="middle">50</text><line class="grid" x1="180.2" x2="180.2" y1="14" y2="356"/><text class="soft" x="180.2" y="372" text-anchor="middle">100</text><line class="grid" x1="244.3" x2="244.3" y1="14" y2="356"/><text class="soft" x="244.3" y="372" text-anchor="middle">200</text><line class="grid" x1="329.1" x2="329.1" y1="14" y2="356"/><text class="soft" x="329.1" y="372" text-anchor="middle">500</text><line class="grid" x1="393.3" x2="393.3" y1="14" y2="356"/><text class="soft" x="393.3" y="372" text-anchor="middle">1,000</text><line class="grid" x1="457.4" x2="457.4" y1="14" y2="356"/><text class="soft" x="457.4" y="372" text-anchor="middle">2,000</text><line class="grid" x1="52" x2="536" y1="352.4" y2="352.4"/><text class="soft" x="44" y="356.4" text-anchor="end">2</text><line class="grid" x1="52" x2="536" y1="278.1" y2="278.1"/><text class="soft" x="44" y="282.1" text-anchor="end">5</text><line class="grid" x1="52" x2="536" y1="221.8" y2="221.8"/><text class="soft" x="44" y="225.8" text-anchor="end">10</text><line class="grid" x1="52" x2="536" y1="165.6" y2="165.6"/><text class="soft" x="44" y="169.6" text-anchor="end">20</text><line class="grid" x1="52" x2="536" y1="91.2" y2="91.2"/><text class="soft" x="44" y="95.2" text-anchor="end">50</text><line class="grid" x1="52" x2="536" y1="35.0" y2="35.0"/><text class="soft" x="44" y="39.0" text-anchor="end">100</text><text class="soft" x="294.0" y="394" text-anchor="middle">Warm development loop, ms</text><text class="soft" transform="translate(12 178.0) rotate(-90)" text-anchor="middle">Peak speed, ms</text><circle class="dot" cx="72.7" cy="270.7" r="6"/><circle class="hit" cx="72.7" cy="270.7" r="14" data-tip="JavaScript (Bun)
+Warm development loop: 31.3 ms
+Peak speed: 5.5 ms"/><circle class="dot" cx="95.7" cy="38.4" r="6"/><circle class="hit" cx="95.7" cy="38.4" r="14" data-tip="Python (CPython)
+Warm development loop: 40.1 ms
+Peak speed: 95.9 ms"/><circle class="dot" cx="118.4" cy="247.4" r="6"/><circle class="hit" cx="118.4" cy="247.4" r="14" data-tip="JavaScript (Node.js)
+Warm development loop: 51.3 ms
+Peak speed: 7.3 ms"/><circle class="dot" cx="127.7" cy="57.6" r="6"/><circle class="hit" cx="127.7" cy="57.6" r="14" data-tip="Ruby (CRuby)
+Warm development loop: 56.7 ms
+Peak speed: 75.6 ms"/><circle class="dot" cx="162.8" cy="326.9" r="6"/><circle class="hit" cx="162.8" cy="326.9" r="14" data-tip="C (GCC)
+Warm development loop: 82.8 ms
+Peak speed: 2.7 ms"/><circle class="dot" cx="173.1" cy="330.7" r="6"/><circle class="hit" cx="173.1" cy="330.7" r="14" data-tip="C (Clang)
+Warm development loop: 92.7 ms
+Peak speed: 2.6 ms"/><circle class="dot" cx="193.9" cy="103.9" r="6"/><circle class="hit" cx="193.9" cy="103.9" r="14" data-tip="Ruby (YJIT)
+Warm development loop: 116 ms
+Peak speed: 42.8 ms"/><circle class="dot" cx="212.8" cy="190.8" r="6"/><circle class="hit" cx="212.8" cy="190.8" r="14" data-tip="Python (PyPy)
+Warm development loop: 142 ms
+Peak speed: 14.6 ms"/><circle class="dot" cx="272.4" cy="304.2" r="6"/><circle class="hit" cx="272.4" cy="304.2" r="14" data-tip="Go
+Warm development loop: 271 ms
+Peak speed: 3.6 ms"/><circle class="dot" cx="334.5" cy="283.8" r="6"/><circle class="hit" cx="334.5" cy="283.8" r="14" data-tip="hd-lang
+Warm development loop: 530 ms
+Peak speed: 4.7 ms"/><circle class="dot" cx="375.4" cy="334.1" r="6"/><circle class="hit" cx="375.4" cy="334.1" r="14" data-tip="Rust
+Warm development loop: 824 ms
+Peak speed: 2.5 ms"/><circle class="dot" cx="416.2" cy="321.6" r="6"/><circle class="hit" cx="416.2" cy="321.6" r="14" data-tip="Java
+Warm development loop: 1.3 s
+Peak speed: 2.9 ms"/><circle class="dot" cx="508.2" cy="337.9" r="6"/><circle class="hit" cx="508.2" cy="337.9" r="14" data-tip="Zig
+Warm development loop: 3.5 s
+Peak speed: 2.4 ms"/><g pointer-events="none"><text x="82.7" y="274.7">JavaScript (Bun)</text><text x="105.7" y="42.4">Python (CPython)</text><text x="137.7" y="61.6">Ruby (CRuby)</text><text x="108.0" y="330.9">C (GCC)</text><text x="183.1" y="334.7">C (Clang)</text><text x="203.9" y="107.9">Ruby (YJIT)</text><text x="222.8" y="194.8">Python (PyPy)</text><text x="282.4" y="308.2">Go</text><text x="344.5" y="287.8">hd-lang</text><text x="339.8" y="338.1">Rust</text><text x="426.2" y="325.6">Java</text><text x="518.2" y="341.9">Zig</text></g></svg></section><section class="card"><h3>Source and peak speed</h3><p>Lower left is better.</p><svg viewBox="0 0 560 400" role="img" aria-label="Source against Peak speed, both logarithmic, lower is better"><line class="grid" x1="89.7" x2="89.7" y1="14" y2="356"/><text class="soft" x="89.7" y="372" text-anchor="middle">5,000</text><line class="grid" x1="346.9" x2="346.9" y1="14" y2="356"/><text class="soft" x="346.9" y="372" text-anchor="middle">10,000</text><line class="grid" x1="497.4" x2="497.4" y1="14" y2="356"/><text class="soft" x="497.4" y="372" text-anchor="middle">15,000</text><line class="grid" x1="52" x2="536" y1="352.4" y2="352.4"/><text class="soft" x="44" y="356.4" text-anchor="end">2</text><line class="grid" x1="52" x2="536" y1="278.1" y2="278.1"/><text class="soft" x="44" y="282.1" text-anchor="end">5</text><line class="grid" x1="52" x2="536" y1="221.8" y2="221.8"/><text class="soft" x="44" y="225.8" text-anchor="end">10</text><line class="grid" x1="52" x2="536" y1="165.6" y2="165.6"/><text class="soft" x="44" y="169.6" text-anchor="end">20</text><line class="grid" x1="52" x2="536" y1="91.2" y2="91.2"/><text class="soft" x="44" y="95.2" text-anchor="end">50</text><line class="grid" x1="52" x2="536" y1="35.0" y2="35.0"/><text class="soft" x="44" y="39.0" text-anchor="end">100</text><text class="soft" x="294.0" y="394" text-anchor="middle">Source, tokens</text><text class="soft" transform="translate(12 178.0) rotate(-90)" text-anchor="middle">Peak speed, ms</text><circle class="dot" cx="134.8" cy="103.9" r="6"/><circle class="hit" cx="134.8" cy="103.9" r="14" data-tip="Ruby (YJIT)
+Source: 5,647
+Peak speed: 42.8 ms"/><circle class="dot" cx="134.8" cy="57.6" r="6"/><circle class="hit" cx="134.8" cy="57.6" r="14" data-tip="Ruby (CRuby)
+Source: 5,647
+Peak speed: 75.6 ms"/><circle class="dot" cx="148.1" cy="190.8" r="6"/><circle class="hit" cx="148.1" cy="190.8" r="14" data-tip="Python (PyPy)
+Source: 5,853
+Peak speed: 14.6 ms"/><circle class="dot" cx="148.1" cy="38.4" r="6"/><circle class="hit" cx="148.1" cy="38.4" r="14" data-tip="Python (CPython)
+Source: 5,853
+Peak speed: 95.9 ms"/><circle class="dot" cx="222.9" cy="270.7" r="6"/><circle class="hit" cx="222.9" cy="270.7" r="14" data-tip="JavaScript (Bun)
+Source: 7,159
+Peak speed: 5.5 ms"/><circle class="dot" cx="222.9" cy="247.4" r="6"/><circle class="hit" cx="222.9" cy="247.4" r="14" data-tip="JavaScript (Node.js)
+Source: 7,159
+Peak speed: 7.3 ms"/><circle class="dot" cx="237.8" cy="304.2" r="6"/><circle class="hit" cx="237.8" cy="304.2" r="14" data-tip="Go
+Source: 7,453
+Peak speed: 3.6 ms"/><circle class="dot" cx="281.4" cy="321.6" r="6"/><circle class="hit" cx="281.4" cy="321.6" r="14" data-tip="Java
+Source: 8,383
+Peak speed: 2.9 ms"/><circle class="dot" cx="298.1" cy="334.1" r="6"/><circle class="hit" cx="298.1" cy="334.1" r="14" data-tip="Rust
+Source: 8,768
+Peak speed: 2.5 ms"/><circle class="dot" cx="328.4" cy="283.8" r="6"/><circle class="hit" cx="328.4" cy="283.8" r="14" data-tip="hd-lang
+Source: 9,513
+Peak speed: 4.7 ms"/><circle class="dot" cx="384.8" cy="330.7" r="6"/><circle class="hit" cx="384.8" cy="330.7" r="14" data-tip="C (Clang)
+Source: 11,074
+Peak speed: 2.6 ms"/><circle class="dot" cx="384.8" cy="326.9" r="6"/><circle class="hit" cx="384.8" cy="326.9" r="14" data-tip="C (GCC)
+Source: 11,074
+Peak speed: 2.7 ms"/><circle class="dot" cx="424.6" cy="337.9" r="6"/><circle class="hit" cx="424.6" cy="337.9" r="14" data-tip="Zig
+Source: 12,330
+Peak speed: 2.4 ms"/><g pointer-events="none"><text x="144.8" y="107.9">Ruby (YJIT)</text><text x="144.8" y="61.6">Ruby (CRuby)</text><text x="158.1" y="194.8">Python (PyPy)</text><text x="158.1" y="42.4">Python (CPython)</text><text x="110.5" y="274.7">JavaScript (Bun)</text><text x="232.9" y="251.4">JavaScript (Node.js)</text><text x="247.8" y="308.2">Go</text><text x="245.8" y="325.6">Java</text><text x="308.1" y="338.1">Rust</text><text x="338.4" y="287.8">hd-lang</text><text x="356.0" y="350.7">C (Clang)</text><text x="362.4" y="315.9">C (GCC)</text><text x="434.6" y="341.9">Zig</text></g></svg></section><section class="card"><h3>Startup and size to ship</h3><p>Lower left is better.</p><svg viewBox="0 0 560 400" role="img" aria-label="Startup against Size to ship, both logarithmic, lower is better"><line class="grid" x1="101.4" x2="101.4" y1="14" y2="356"/><text class="soft" x="101.4" y="372" text-anchor="middle">1</text><line class="grid" x1="161.4" x2="161.4" y1="14" y2="356"/><text class="soft" x="161.4" y="372" text-anchor="middle">2</text><line class="grid" x1="240.6" x2="240.6" y1="14" y2="356"/><text class="soft" x="240.6" y="372" text-anchor="middle">5</text><line class="grid" x1="300.6" x2="300.6" y1="14" y2="356"/><text class="soft" x="300.6" y="372" text-anchor="middle">10</text><line class="grid" x1="360.5" x2="360.5" y1="14" y2="356"/><text class="soft" x="360.5" y="372" text-anchor="middle">20</text><line class="grid" x1="439.8" x2="439.8" y1="14" y2="356"/><text class="soft" x="439.8" y="372" text-anchor="middle">50</text><line class="grid" x1="499.7" x2="499.7" y1="14" y2="356"/><text class="soft" x="499.7" y="372" text-anchor="middle">100</text><line class="grid" x1="52" x2="536" y1="329.5" y2="329.5"/><text class="soft" x="44" y="333.5" text-anchor="end">1</text><line class="grid" x1="52" x2="536" y1="195.3" y2="195.3"/><text class="soft" x="44" y="199.3" text-anchor="end">10</text><line class="grid" x1="52" x2="536" y1="61.1" y2="61.1"/><text class="soft" x="44" y="65.1" text-anchor="end">100</text><text class="soft" x="294.0" y="394" text-anchor="middle">Startup, ms</text><text class="soft" transform="translate(12 178.0) rotate(-90)" text-anchor="middle">Size to ship, MiB</text><circle class="dot" cx="71.3" cy="235.8" r="6"/><circle class="hit" cx="71.3" cy="235.8" r="14" data-tip="Zig
+Startup: 0.71 ms
+Size to ship: 5.0 MiB"/><circle class="dot" cx="121.3" cy="254.0" r="6"/><circle class="hit" cx="121.3" cy="254.0" r="14" data-tip="Rust
+Startup: 1.3 ms
+Size to ship: 3.7 MiB"/><circle class="dot" cx="141.4" cy="255.2" r="6"/><circle class="hit" cx="141.4" cy="255.2" r="14" data-tip="Go
+Startup: 1.6 ms
+Size to ship: 3.6 MiB"/><circle class="dot" cx="142.1" cy="343.0" r="6"/><circle class="hit" cx="142.1" cy="343.0" r="14" data-tip="C (GCC)
+Startup: 1.6 ms
+Size to ship: 0.79 MiB"/><circle class="dot" cx="145.4" cy="343.0" r="6"/><circle class="hit" cx="145.4" cy="343.0" r="14" data-tip="C (Clang)
+Startup: 1.7 ms
+Size to ship: 0.79 MiB"/><circle class="dot" cx="356.3" cy="42.7" r="6"/><circle class="hit" cx="356.3" cy="42.7" r="14" data-tip="JavaScript (Bun)
+Startup: 19.1 ms
+Size to ship: 137 MiB"/><circle class="dot" cx="371.7" cy="54.5" r="6"/><circle class="hit" cx="371.7" cy="54.5" r="14" data-tip="hd-lang
+Startup: 22.8 ms
+Size to ship: 112 MiB"/><circle class="dot" cx="404.2" cy="111.0" r="6"/><circle class="hit" cx="404.2" cy="111.0" r="14" data-tip="Python (CPython)
+Startup: 33.1 ms
+Size to ship: 42.5 MiB"/><circle class="dot" cx="423.8" cy="31.5" r="6"/><circle class="hit" cx="423.8" cy="31.5" r="14" data-tip="JavaScript (Node.js)
+Startup: 41.6 ms
+Size to ship: 166 MiB"/><circle class="dot" cx="433.8" cy="66.2" r="6"/><circle class="hit" cx="433.8" cy="66.2" r="14" data-tip="Java
+Startup: 46.7 ms
+Size to ship: 91.7 MiB"/><circle class="dot" cx="442.8" cy="62.2" r="6"/><circle class="hit" cx="442.8" cy="62.2" r="14" data-tip="Ruby (CRuby)
+Startup: 51.8 ms
+Size to ship: 98.1 MiB"/><circle class="dot" cx="466.8" cy="62.2" r="6"/><circle class="hit" cx="466.8" cy="62.2" r="14" data-tip="Ruby (YJIT)
+Startup: 68.4 ms
+Size to ship: 98.1 MiB"/><circle class="dot" cx="510.0" cy="51.3" r="6"/><circle class="hit" cx="510.0" cy="51.3" r="14" data-tip="Python (PyPy)
+Startup: 113 ms
+Size to ship: 118 MiB"/><g pointer-events="none"><text x="81.3" y="239.8">Zig</text><text x="85.7" y="258.0">Rust</text><text x="151.4" y="259.2">Go</text><text x="87.3" y="347.0">C (GCC)</text><text x="155.4" y="347.0">C (Clang)</text><text x="243.9" y="46.7">JavaScript (Bun)</text><text x="349.3" y="74.5">hd-lang</text><text x="414.2" y="115.0">Python (CPython)</text><text x="359.8" y="20.5">JavaScript (Node.js)</text><text x="421.0" y="86.2">Java</text><text x="404.4" y="51.2">Ruby (CRuby)</text><text x="474.8" y="79.2">Ruby (YJIT)</text></g></svg></section></div>
+<h2 id="pairs">Head to head</h2>
+<p>The score of the row against the column. 50 is even. Blue rows are ahead, red rows are behind.</p>
+<div class="card scroll"><table class="duel"><thead><tr><td></td><th scope="col">C (GCC)</th><th scope="col">C (Clang)</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Zig</th><th scope="col">Python (CPython)</th><th scope="col">JavaScript (Bun)</th><th scope="col">hd-lang</th><th scope="col">Ruby (CRuby)</th><th scope="col">Ruby (YJIT)</th><th scope="col">JavaScript (Node.js)</th><th scope="col">Python (PyPy)</th><th scope="col">Java</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td class="self">–</td><td style="background:rgb(var(--win) / 0.03)" data-tip="C (GCC) against C (Clang)
+Ahead in 3, behind in 2, level in 1">52</td><td style="background:rgb(var(--win) / 0.19)" data-tip="C (GCC) against Rust
+Ahead in 3, behind in 3, level in 0">60</td><td style="background:rgb(var(--win) / 0.24)" data-tip="C (GCC) against Go
+Ahead in 4, behind in 2, level in 0">62</td><td style="background:rgb(var(--win) / 0.20)" data-tip="C (GCC) against Zig
+Ahead in 3, behind in 3, level in 0">60</td><td style="background:rgb(var(--win) / 0.26)" data-tip="C (GCC) against Python (CPython)
+Ahead in 4, behind in 2, level in 0">63</td><td style="background:rgb(var(--win) / 0.32)" data-tip="C (GCC) against JavaScript (Bun)
+Ahead in 4, behind in 2, level in 0">66</td><td style="background:rgb(var(--win) / 0.39)" data-tip="C (GCC) against hd-lang
+Ahead in 4, behind in 2, level in 0">69</td><td style="background:rgb(var(--win) / 0.35)" data-tip="C (GCC) against Ruby (CRuby)
+Ahead in 4, behind in 2, level in 0">68</td><td style="background:rgb(var(--win) / 0.42)" data-tip="C (GCC) against Ruby (YJIT)
+Ahead in 4, behind in 2, level in 0">71</td><td style="background:rgb(var(--win) / 0.45)" data-tip="C (GCC) against JavaScript (Node.js)
+Ahead in 4, behind in 2, level in 0">73</td><td style="background:rgb(var(--win) / 0.51)" data-tip="C (GCC) against Python (PyPy)
+Ahead in 5, behind in 1, level in 0">75</td><td style="background:rgb(var(--win) / 0.60)" data-tip="C (GCC) against Java
+Ahead in 5, behind in 1, level in 0">80</td></tr><tr><th scope="row">C (Clang)</th><td style="background:rgb(var(--loss) / 0.03)" data-tip="C (Clang) against C (GCC)
+Ahead in 2, behind in 3, level in 1">48</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.17)" data-tip="C (Clang) against Rust
+Ahead in 3, behind in 3, level in 0">58</td><td style="background:rgb(var(--win) / 0.21)" data-tip="C (Clang) against Go
+Ahead in 4, behind in 2, level in 0">60</td><td style="background:rgb(var(--win) / 0.18)" data-tip="C (Clang) against Zig
+Ahead in 3, behind in 3, level in 0">59</td><td style="background:rgb(var(--win) / 0.23)" data-tip="C (Clang) against Python (CPython)
+Ahead in 4, behind in 2, level in 0">61</td><td style="background:rgb(var(--win) / 0.29)" data-tip="C (Clang) against JavaScript (Bun)
+Ahead in 4, behind in 2, level in 0">65</td><td style="background:rgb(var(--win) / 0.36)" data-tip="C (Clang) against hd-lang
+Ahead in 4, behind in 2, level in 0">68</td><td style="background:rgb(var(--win) / 0.32)" data-tip="C (Clang) against Ruby (CRuby)
+Ahead in 4, behind in 2, level in 0">66</td><td style="background:rgb(var(--win) / 0.38)" data-tip="C (Clang) against Ruby (YJIT)
+Ahead in 4, behind in 2, level in 0">69</td><td style="background:rgb(var(--win) / 0.42)" data-tip="C (Clang) against JavaScript (Node.js)
+Ahead in 4, behind in 2, level in 0">71</td><td style="background:rgb(var(--win) / 0.48)" data-tip="C (Clang) against Python (PyPy)
+Ahead in 4, behind in 2, level in 0">74</td><td style="background:rgb(var(--win) / 0.57)" data-tip="C (Clang) against Java
+Ahead in 5, behind in 1, level in 0">78</td></tr><tr><th scope="row">Rust</th><td style="background:rgb(var(--loss) / 0.19)" data-tip="Rust against C (GCC)
+Ahead in 3, behind in 3, level in 0">40</td><td style="background:rgb(var(--loss) / 0.17)" data-tip="Rust against C (Clang)
+Ahead in 3, behind in 3, level in 0">42</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.04)" data-tip="Rust against Go
+Ahead in 3, behind in 3, level in 0">52</td><td style="background:rgb(var(--win) / 0.18)" data-tip="Rust against Zig
+Ahead in 2, behind in 4, level in 0">59</td><td style="background:rgb(var(--win) / 0.11)" data-tip="Rust against Python (CPython)
+Ahead in 3, behind in 3, level in 0">55</td><td style="background:rgb(var(--win) / 0.26)" data-tip="Rust against JavaScript (Bun)
+Ahead in 4, behind in 2, level in 0">63</td><td style="background:rgb(var(--win) / 0.16)" data-tip="Rust against hd-lang
+Ahead in 4, behind in 2, level in 0">58</td><td style="background:rgb(var(--win) / 0.24)" data-tip="Rust against Ruby (CRuby)
+Ahead in 4, behind in 2, level in 0">62</td><td style="background:rgb(var(--win) / 0.24)" data-tip="Rust against Ruby (YJIT)
+Ahead in 4, behind in 2, level in 0">62</td><td style="background:rgb(var(--win) / 0.30)" data-tip="Rust against JavaScript (Node.js)
+Ahead in 4, behind in 2, level in 0">65</td><td style="background:rgb(var(--win) / 0.29)" data-tip="Rust against Python (PyPy)
+Ahead in 4, behind in 2, level in 0">64</td><td style="background:rgb(var(--win) / 0.38)" data-tip="Rust against Java
+Ahead in 5, behind in 1, level in 0">69</td></tr><tr><th scope="row">Go</th><td style="background:rgb(var(--loss) / 0.24)" data-tip="Go against C (GCC)
+Ahead in 2, behind in 4, level in 0">38</td><td style="background:rgb(var(--loss) / 0.21)" data-tip="Go against C (Clang)
+Ahead in 2, behind in 4, level in 0">40</td><td style="background:rgb(var(--loss) / 0.04)" data-tip="Go against Rust
+Ahead in 3, behind in 3, level in 0">48</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.08)" data-tip="Go against Zig
+Ahead in 3, behind in 3, level in 0">54</td><td style="background:rgb(var(--win) / 0.06)" data-tip="Go against Python (CPython)
+Ahead in 3, behind in 3, level in 0">53</td><td style="background:rgb(var(--win) / 0.24)" data-tip="Go against JavaScript (Bun)
+Ahead in 4, behind in 2, level in 0">62</td><td style="background:rgb(var(--win) / 0.15)" data-tip="Go against hd-lang
+Ahead in 4, behind in 2, level in 0">57</td><td style="background:rgb(var(--win) / 0.19)" data-tip="Go against Ruby (CRuby)
+Ahead in 4, behind in 2, level in 0">60</td><td style="background:rgb(var(--win) / 0.20)" data-tip="Go against Ruby (YJIT)
+Ahead in 4, behind in 2, level in 0">60</td><td style="background:rgb(var(--win) / 0.31)" data-tip="Go against JavaScript (Node.js)
+Ahead in 4, behind in 2, level in 0">65</td><td style="background:rgb(var(--win) / 0.36)" data-tip="Go against Python (PyPy)
+Ahead in 4, behind in 2, level in 0">68</td><td style="background:rgb(var(--win) / 0.45)" data-tip="Go against Java
+Ahead in 5, behind in 1, level in 0">73</td></tr><tr><th scope="row">Zig</th><td style="background:rgb(var(--loss) / 0.20)" data-tip="Zig against C (GCC)
+Ahead in 3, behind in 3, level in 0">40</td><td style="background:rgb(var(--loss) / 0.18)" data-tip="Zig against C (Clang)
+Ahead in 3, behind in 3, level in 0">41</td><td style="background:rgb(var(--loss) / 0.18)" data-tip="Zig against Rust
+Ahead in 4, behind in 2, level in 0">41</td><td style="background:rgb(var(--loss) / 0.08)" data-tip="Zig against Go
+Ahead in 3, behind in 3, level in 0">46</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.06)" data-tip="Zig against Python (CPython)
+Ahead in 3, behind in 3, level in 0">53</td><td style="background:rgb(var(--win) / 0.20)" data-tip="Zig against JavaScript (Bun)
+Ahead in 4, behind in 2, level in 0">60</td><td style="background:rgb(var(--win) / 0.04)" data-tip="Zig against hd-lang
+Ahead in 3, behind in 3, level in 0">52</td><td style="background:rgb(var(--win) / 0.19)" data-tip="Zig against Ruby (CRuby)
+Ahead in 4, behind in 2, level in 0">59</td><td style="background:rgb(var(--win) / 0.20)" data-tip="Zig against Ruby (YJIT)
+Ahead in 4, behind in 2, level in 0">60</td><td style="background:rgb(var(--win) / 0.24)" data-tip="Zig against JavaScript (Node.js)
+Ahead in 4, behind in 2, level in 0">62</td><td style="background:rgb(var(--win) / 0.23)" data-tip="Zig against Python (PyPy)
+Ahead in 4, behind in 2, level in 0">61</td><td style="background:rgb(var(--win) / 0.19)" data-tip="Zig against Java
+Ahead in 4, behind in 2, level in 0">60</td></tr><tr><th scope="row">Python (CPython)</th><td style="background:rgb(var(--loss) / 0.26)" data-tip="Python (CPython) against C (GCC)
+Ahead in 2, behind in 4, level in 0">37</td><td style="background:rgb(var(--loss) / 0.23)" data-tip="Python (CPython) against C (Clang)
+Ahead in 2, behind in 4, level in 0">39</td><td style="background:rgb(var(--loss) / 0.11)" data-tip="Python (CPython) against Rust
+Ahead in 3, behind in 3, level in 0">45</td><td style="background:rgb(var(--loss) / 0.06)" data-tip="Python (CPython) against Go
+Ahead in 3, behind in 3, level in 0">47</td><td style="background:rgb(var(--loss) / 0.06)" data-tip="Python (CPython) against Zig
+Ahead in 3, behind in 3, level in 0">47</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.03)" data-tip="Python (CPython) against JavaScript (Bun)
+Ahead in 4, behind in 2, level in 0">52</td><td style="background:rgb(var(--win) / 0.13)" data-tip="Python (CPython) against hd-lang
+Ahead in 4, behind in 2, level in 0">56</td><td style="background:rgb(var(--win) / 0.09)" data-tip="Python (CPython) against Ruby (CRuby)
+Ahead in 3, behind in 3, level in 0">54</td><td style="background:rgb(var(--win) / 0.12)" data-tip="Python (CPython) against Ruby (YJIT)
+Ahead in 4, behind in 2, level in 0">56</td><td style="background:rgb(var(--win) / 0.20)" data-tip="Python (CPython) against JavaScript (Node.js)
+Ahead in 5, behind in 1, level in 0">60</td><td style="background:rgb(var(--win) / 0.27)" data-tip="Python (CPython) against Python (PyPy)
+Ahead in 4, behind in 1, level in 1">64</td><td style="background:rgb(var(--win) / 0.37)" data-tip="Python (CPython) against Java
+Ahead in 5, behind in 1, level in 0">69</td></tr><tr><th scope="row">JavaScript (Bun)</th><td style="background:rgb(var(--loss) / 0.32)" data-tip="JavaScript (Bun) against C (GCC)
+Ahead in 2, behind in 4, level in 0">34</td><td style="background:rgb(var(--loss) / 0.29)" data-tip="JavaScript (Bun) against C (Clang)
+Ahead in 2, behind in 4, level in 0">35</td><td style="background:rgb(var(--loss) / 0.26)" data-tip="JavaScript (Bun) against Rust
+Ahead in 2, behind in 4, level in 0">37</td><td style="background:rgb(var(--loss) / 0.24)" data-tip="JavaScript (Bun) against Go
+Ahead in 2, behind in 4, level in 0">38</td><td style="background:rgb(var(--loss) / 0.20)" data-tip="JavaScript (Bun) against Zig
+Ahead in 2, behind in 4, level in 0">40</td><td style="background:rgb(var(--loss) / 0.03)" data-tip="JavaScript (Bun) against Python (CPython)
+Ahead in 2, behind in 4, level in 0">48</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.06)" data-tip="JavaScript (Bun) against hd-lang
+Ahead in 3, behind in 3, level in 0">53</td><td style="background:rgb(var(--win) / 0.04)" data-tip="JavaScript (Bun) against Ruby (CRuby)
+Ahead in 3, behind in 3, level in 0">52</td><td style="background:rgb(var(--win) / 0.12)" data-tip="JavaScript (Bun) against Ruby (YJIT)
+Ahead in 3, behind in 3, level in 0">56</td><td style="background:rgb(var(--win) / 0.22)" data-tip="JavaScript (Bun) against JavaScript (Node.js)
+Ahead in 5, behind in 0, level in 1">61</td><td style="background:rgb(var(--win) / 0.38)" data-tip="JavaScript (Bun) against Python (PyPy)
+Ahead in 4, behind in 2, level in 0">69</td><td style="background:rgb(var(--win) / 0.30)" data-tip="JavaScript (Bun) against Java
+Ahead in 5, behind in 1, level in 0">65</td></tr><tr><th scope="row">hd-lang</th><td style="background:rgb(var(--loss) / 0.39)" data-tip="hd-lang against C (GCC)
+Ahead in 2, behind in 4, level in 0">31</td><td style="background:rgb(var(--loss) / 0.36)" data-tip="hd-lang against C (Clang)
+Ahead in 2, behind in 4, level in 0">32</td><td style="background:rgb(var(--loss) / 0.16)" data-tip="hd-lang against Rust
+Ahead in 2, behind in 4, level in 0">42</td><td style="background:rgb(var(--loss) / 0.15)" data-tip="hd-lang against Go
+Ahead in 2, behind in 4, level in 0">43</td><td style="background:rgb(var(--loss) / 0.04)" data-tip="hd-lang against Zig
+Ahead in 3, behind in 3, level in 0">48</td><td style="background:rgb(var(--loss) / 0.13)" data-tip="hd-lang against Python (CPython)
+Ahead in 2, behind in 4, level in 0">44</td><td style="background:rgb(var(--loss) / 0.06)" data-tip="hd-lang against JavaScript (Bun)
+Ahead in 3, behind in 3, level in 0">47</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.01)" data-tip="hd-lang against Ruby (CRuby)
+Ahead in 2, behind in 4, level in 0">50</td><td style="background:rgb(var(--win) / 0.06)" data-tip="hd-lang against Ruby (YJIT)
+Ahead in 2, behind in 4, level in 0">53</td><td style="background:rgb(var(--win) / 0.06)" data-tip="hd-lang against JavaScript (Node.js)
+Ahead in 4, behind in 2, level in 0">53</td><td style="background:rgb(var(--win) / 0.17)" data-tip="hd-lang against Python (PyPy)
+Ahead in 3, behind in 3, level in 0">59</td><td style="background:rgb(var(--win) / 0.20)" data-tip="hd-lang against Java
+Ahead in 4, behind in 2, level in 0">60</td></tr><tr><th scope="row">Ruby (CRuby)</th><td style="background:rgb(var(--loss) / 0.35)" data-tip="Ruby (CRuby) against C (GCC)
+Ahead in 2, behind in 4, level in 0">32</td><td style="background:rgb(var(--loss) / 0.32)" data-tip="Ruby (CRuby) against C (Clang)
+Ahead in 2, behind in 4, level in 0">34</td><td style="background:rgb(var(--loss) / 0.24)" data-tip="Ruby (CRuby) against Rust
+Ahead in 2, behind in 4, level in 0">38</td><td style="background:rgb(var(--loss) / 0.19)" data-tip="Ruby (CRuby) against Go
+Ahead in 2, behind in 4, level in 0">40</td><td style="background:rgb(var(--loss) / 0.19)" data-tip="Ruby (CRuby) against Zig
+Ahead in 2, behind in 4, level in 0">41</td><td style="background:rgb(var(--loss) / 0.09)" data-tip="Ruby (CRuby) against Python (CPython)
+Ahead in 3, behind in 3, level in 0">46</td><td style="background:rgb(var(--loss) / 0.04)" data-tip="Ruby (CRuby) against JavaScript (Bun)
+Ahead in 3, behind in 3, level in 0">48</td><td style="background:rgb(var(--loss) / 0.01)" data-tip="Ruby (CRuby) against hd-lang
+Ahead in 4, behind in 2, level in 0">50</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.04)" data-tip="Ruby (CRuby) against Ruby (YJIT)
+Ahead in 3, behind in 1, level in 2">52</td><td style="background:rgb(var(--win) / 0.15)" data-tip="Ruby (CRuby) against JavaScript (Node.js)
+Ahead in 5, behind in 1, level in 0">58</td><td style="background:rgb(var(--win) / 0.29)" data-tip="Ruby (CRuby) against Python (PyPy)
+Ahead in 5, behind in 1, level in 0">64</td><td style="background:rgb(var(--win) / 0.34)" data-tip="Ruby (CRuby) against Java
+Ahead in 5, behind in 1, level in 0">67</td></tr><tr><th scope="row">Ruby (YJIT)</th><td style="background:rgb(var(--loss) / 0.42)" data-tip="Ruby (YJIT) against C (GCC)
+Ahead in 2, behind in 4, level in 0">29</td><td style="background:rgb(var(--loss) / 0.38)" data-tip="Ruby (YJIT) against C (Clang)
+Ahead in 2, behind in 4, level in 0">31</td><td style="background:rgb(var(--loss) / 0.24)" data-tip="Ruby (YJIT) against Rust
+Ahead in 2, behind in 4, level in 0">38</td><td style="background:rgb(var(--loss) / 0.20)" data-tip="Ruby (YJIT) against Go
+Ahead in 2, behind in 4, level in 0">40</td><td style="background:rgb(var(--loss) / 0.20)" data-tip="Ruby (YJIT) against Zig
+Ahead in 2, behind in 4, level in 0">40</td><td style="background:rgb(var(--loss) / 0.12)" data-tip="Ruby (YJIT) against Python (CPython)
+Ahead in 2, behind in 4, level in 0">44</td><td style="background:rgb(var(--loss) / 0.12)" data-tip="Ruby (YJIT) against JavaScript (Bun)
+Ahead in 3, behind in 3, level in 0">44</td><td style="background:rgb(var(--loss) / 0.06)" data-tip="Ruby (YJIT) against hd-lang
+Ahead in 4, behind in 2, level in 0">47</td><td style="background:rgb(var(--loss) / 0.04)" data-tip="Ruby (YJIT) against Ruby (CRuby)
+Ahead in 1, behind in 3, level in 2">48</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.10)" data-tip="Ruby (YJIT) against JavaScript (Node.js)
+Ahead in 4, behind in 2, level in 0">55</td><td style="background:rgb(var(--win) / 0.25)" data-tip="Ruby (YJIT) against Python (PyPy)
+Ahead in 5, behind in 1, level in 0">63</td><td style="background:rgb(var(--win) / 0.32)" data-tip="Ruby (YJIT) against Java
+Ahead in 5, behind in 1, level in 0">66</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td style="background:rgb(var(--loss) / 0.45)" data-tip="JavaScript (Node.js) against C (GCC)
+Ahead in 2, behind in 4, level in 0">27</td><td style="background:rgb(var(--loss) / 0.42)" data-tip="JavaScript (Node.js) against C (Clang)
+Ahead in 2, behind in 4, level in 0">29</td><td style="background:rgb(var(--loss) / 0.30)" data-tip="JavaScript (Node.js) against Rust
+Ahead in 2, behind in 4, level in 0">35</td><td style="background:rgb(var(--loss) / 0.31)" data-tip="JavaScript (Node.js) against Go
+Ahead in 2, behind in 4, level in 0">35</td><td style="background:rgb(var(--loss) / 0.24)" data-tip="JavaScript (Node.js) against Zig
+Ahead in 2, behind in 4, level in 0">38</td><td style="background:rgb(var(--loss) / 0.20)" data-tip="JavaScript (Node.js) against Python (CPython)
+Ahead in 1, behind in 5, level in 0">40</td><td style="background:rgb(var(--loss) / 0.22)" data-tip="JavaScript (Node.js) against JavaScript (Bun)
+Ahead in 0, behind in 5, level in 1">39</td><td style="background:rgb(var(--loss) / 0.06)" data-tip="JavaScript (Node.js) against hd-lang
+Ahead in 2, behind in 4, level in 0">47</td><td style="background:rgb(var(--loss) / 0.15)" data-tip="JavaScript (Node.js) against Ruby (CRuby)
+Ahead in 1, behind in 5, level in 0">42</td><td style="background:rgb(var(--loss) / 0.10)" data-tip="JavaScript (Node.js) against Ruby (YJIT)
+Ahead in 2, behind in 4, level in 0">45</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.16)" data-tip="JavaScript (Node.js) against Python (PyPy)
+Ahead in 4, behind in 2, level in 0">58</td><td style="background:rgb(var(--win) / 0.18)" data-tip="JavaScript (Node.js) against Java
+Ahead in 3, behind in 3, level in 0">59</td></tr><tr><th scope="row">Python (PyPy)</th><td style="background:rgb(var(--loss) / 0.51)" data-tip="Python (PyPy) against C (GCC)
+Ahead in 1, behind in 5, level in 0">25</td><td style="background:rgb(var(--loss) / 0.48)" data-tip="Python (PyPy) against C (Clang)
+Ahead in 2, behind in 4, level in 0">26</td><td style="background:rgb(var(--loss) / 0.29)" data-tip="Python (PyPy) against Rust
+Ahead in 2, behind in 4, level in 0">36</td><td style="background:rgb(var(--loss) / 0.36)" data-tip="Python (PyPy) against Go
+Ahead in 2, behind in 4, level in 0">32</td><td style="background:rgb(var(--loss) / 0.23)" data-tip="Python (PyPy) against Zig
+Ahead in 2, behind in 4, level in 0">39</td><td style="background:rgb(var(--loss) / 0.27)" data-tip="Python (PyPy) against Python (CPython)
+Ahead in 1, behind in 4, level in 1">36</td><td style="background:rgb(var(--loss) / 0.38)" data-tip="Python (PyPy) against JavaScript (Bun)
+Ahead in 2, behind in 4, level in 0">31</td><td style="background:rgb(var(--loss) / 0.17)" data-tip="Python (PyPy) against hd-lang
+Ahead in 3, behind in 3, level in 0">41</td><td style="background:rgb(var(--loss) / 0.29)" data-tip="Python (PyPy) against Ruby (CRuby)
+Ahead in 1, behind in 5, level in 0">36</td><td style="background:rgb(var(--loss) / 0.25)" data-tip="Python (PyPy) against Ruby (YJIT)
+Ahead in 1, behind in 5, level in 0">37</td><td style="background:rgb(var(--loss) / 0.16)" data-tip="Python (PyPy) against JavaScript (Node.js)
+Ahead in 2, behind in 4, level in 0">42</td><td class="self">–</td><td style="background:rgb(var(--win) / 0.05)" data-tip="Python (PyPy) against Java
+Ahead in 4, behind in 2, level in 0">52</td></tr><tr><th scope="row">Java</th><td style="background:rgb(var(--loss) / 0.60)" data-tip="Java against C (GCC)
+Ahead in 1, behind in 5, level in 0">20</td><td style="background:rgb(var(--loss) / 0.57)" data-tip="Java against C (Clang)
+Ahead in 1, behind in 5, level in 0">22</td><td style="background:rgb(var(--loss) / 0.38)" data-tip="Java against Rust
+Ahead in 1, behind in 5, level in 0">31</td><td style="background:rgb(var(--loss) / 0.45)" data-tip="Java against Go
+Ahead in 1, behind in 5, level in 0">27</td><td style="background:rgb(var(--loss) / 0.19)" data-tip="Java against Zig
+Ahead in 2, behind in 4, level in 0">40</td><td style="background:rgb(var(--loss) / 0.37)" data-tip="Java against Python (CPython)
+Ahead in 1, behind in 5, level in 0">31</td><td style="background:rgb(var(--loss) / 0.30)" data-tip="Java against JavaScript (Bun)
+Ahead in 1, behind in 5, level in 0">35</td><td style="background:rgb(var(--loss) / 0.20)" data-tip="Java against hd-lang
+Ahead in 2, behind in 4, level in 0">40</td><td style="background:rgb(var(--loss) / 0.34)" data-tip="Java against Ruby (CRuby)
+Ahead in 1, behind in 5, level in 0">33</td><td style="background:rgb(var(--loss) / 0.32)" data-tip="Java against Ruby (YJIT)
+Ahead in 1, behind in 5, level in 0">34</td><td style="background:rgb(var(--loss) / 0.18)" data-tip="Java against JavaScript (Node.js)
+Ahead in 3, behind in 3, level in 0">41</td><td style="background:rgb(var(--loss) / 0.05)" data-tip="Java against Python (PyPy)
+Ahead in 2, behind in 4, level in 0">48</td><td class="self">–</td></tr></tbody></table></div>
+<h2 id="extras">Also measured, not scored</h2>
+<div class="card scroll"><table><thead><tr><td></td><th scope=col>Lines of source</th><th scope=col>Tokens</th><th scope=col>Memory of a clean loop</th><th scope=col>Loop with no change</th><th scope=col>Optimized build</th><th scope=col>Processors used</th><th scope=col>App</th><th scope=col>Runtime</th><th scope=col>Toolchain and caches</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td>1,020</td><td>11,074</td><td>35.5 MiB</td><td>5.6 ms</td><td>1.3 s</td><td>0.99</td><td>0.10 MiB</td><td>0.70 MiB</td><td>194 MiB</td></tr><tr><th scope="row">C (Clang)</th><td>1,020</td><td>11,074</td><td>101 MiB</td><td>5.5 ms</td><td>1.4 s</td><td>0.99</td><td>0.10 MiB</td><td>0.70 MiB</td><td>386 MiB</td></tr><tr><th scope="row">Rust</th><td>988</td><td>8,768</td><td>639 MiB</td><td>40.1 ms</td><td>16.0 s</td><td>0.99</td><td>3.1 MiB</td><td>0.60 MiB</td><td>936 MiB</td></tr><tr><th scope="row">Go</th><td>1,027</td><td>7,453</td><td>326 MiB</td><td>49.9 ms</td><td>5.3 s</td><td>1.09</td><td>3.0 MiB</td><td>0.60 MiB</td><td>280 MiB</td></tr><tr><th scope="row">Zig</th><td>1,077</td><td>12,330</td><td>1542 MiB</td><td>65.3 ms</td><td>273.3 s</td><td>0.99</td><td>4.4 MiB</td><td>0.60 MiB</td><td>485 MiB</td></tr><tr><th scope="row">Python (CPython)</th><td>601</td><td>5,853</td><td>24.1 MiB</td><td>39.1 ms</td><td>no such step</td><td>1.00</td><td>0.10 MiB</td><td>42.4 MiB</td><td>43.3 MiB</td></tr><tr><th scope="row">JavaScript (Bun)</th><td>635</td><td>7,159</td><td>38.3 MiB</td><td>28.7 ms</td><td>no such step</td><td>1.22</td><td>0.60 MiB</td><td>137 MiB</td><td>137 MiB</td></tr><tr><th scope="row">hd-lang</th><td>910</td><td>9,513</td><td>381 MiB</td><td>148 ms</td><td>3.1 s</td><td>0.99</td><td>1.2 MiB</td><td>111 MiB</td><td>144 MiB</td></tr><tr><th scope="row">Ruby (CRuby)</th><td>654</td><td>5,647</td><td>16.3 MiB</td><td>58.0 ms</td><td>no such step</td><td>1.00</td><td>0.00 MiB</td><td>98.1 MiB</td><td>98.1 MiB</td></tr><tr><th scope="row">Ruby (YJIT)</th><td>654</td><td>5,647</td><td>18.5 MiB</td><td>118 ms</td><td>no such step</td><td>1.00</td><td>0.00 MiB</td><td>98.1 MiB</td><td>98.1 MiB</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td>635</td><td>7,159</td><td>56.6 MiB</td><td>52.3 ms</td><td>no such step</td><td>1.08</td><td>0.60 MiB</td><td>166 MiB</td><td>168 MiB</td></tr><tr><th scope="row">Python (PyPy)</th><td>601</td><td>5,853</td><td>139 MiB</td><td>140 ms</td><td>no such step</td><td>1.00</td><td>0.10 MiB</td><td>118 MiB</td><td>120 MiB</td></tr><tr><th scope="row">Java</th><td>869</td><td>8,383</td><td>144 MiB</td><td>1.3 s</td><td>1.2 s</td><td>1.25</td><td>3.3 MiB</td><td>88.4 MiB</td><td>295 MiB</td></tr></tbody></table></div>
+<h2 id="method">Method</h2><dl class="words"><dt>Programs</dt><dd>20 timed jobs and 4 everyday chores, written once per language with its standard library first and its most used package second. Every answer is checked against an independent implementation.</dd><dt>Source size</dt><dd>Tokens of the source without comments (o200k tokenizer), how far gzip shrinks it, and the tokens touched by eight change requests.</dd><dt>Development loop</dt><dd>Two lanes. In one, change one number, build, run all jobs and check them. In the other, change the same number, then run 20 unit tests with the language's own test tool. Each once warm, once from a clean copy with no caches. The four times count the same. Interpreters and compilers do the same thing here.</dd><dt>Startup</dt><dd>From starting the process to its first tiny answer, and the memory it holds then.</dd><dt>Peak speed</dt><dd>Each job is asked again for at least one second. The reading is the median of the second half, timed from outside the process, so a JIT gets its warm-up.</dd><dt>Memory</dt><dd>The most each job needed beyond a program that just started.</dd><dt>Disk</dt><dd>What the program and its toolchain add to the same empty Debian image.</dd><dt>Order</dt><dd>Every language had a machine of its own, all with the same processor and system. There, one run at a time: every round runs all of its implementations in a new shuffled order, and every second round runs it backwards. How busy a shared machine was can still differ, so gaps of a few percent between languages mean little.</dd><dt>Differences</dt><dd>The better median wins a metric, however small the gap. A leader is called clear only when it is ahead of every other language round by round, with the 95% interval of the median gap on one side and more than 1% of a full win.</dd><dt>Score</dt><dd>In each metric the lead is log(ratio) / log(full win), at most 1. A full win is 8 times for time and memory, 16 times for disk, and less for source size. A score is 50 plus 50 times the average lead over six metrics, averaged over every other language.</dd><dt>Interval of a score</dt><dd>Bootstrap over rounds, 200 resamples, with the decisions of the season kept.</dd></dl><p>The <a href="https://github.com/CompilerBench/leaderboards/blob/main/docs/ARENA.md" target="_blank" rel="noopener">full rules</a> are part of the repository, and so is the code that applies them.</p>
+<h2 id="limits">Limits</h2><ul class="found">
+<li>These are small programs. They say little about a large codebase, a server under load or a library you depend on.</li>
+<li>One machine, one processor type. Another one can change the order, especially where intervals are close.</li>
+<li>Source size, speed and memory all depend on who wrote the program. The entries follow common style and are open to improvement.</li>
+<li>When a language's usual library is written in C, its library jobs measure that library. That is what its users get.</li>
+<li>The weights are a choice. Six equal metrics suit nobody exactly, so read the columns you care about.</li>
+</ul>
+<h2 id="setup">Versions</h2><div class="card scroll"><table><thead><tr><td></td><th class="left" scope="col">Version</th><th class="left" scope="col">Packages</th></tr></thead><tbody><tr><th scope="row">C (GCC)</th><td class="left">gcc (Debian 14.2.0-19) 14.2.0</td><td class="left">libcjson-dev:arm64	1.7.18-3.1+deb13u1, libgmp-dev:arm64	2:6.3.0+dfsg-3, libssl-dev:arm64	3.5.10-1~deb13u1, uthash-dev:arm64	2.3.0-2</td></tr><tr><th scope="row">C (Clang)</th><td class="left">Debian clang version 19.1.7 (3+b1)</td><td class="left">libcjson-dev:arm64	1.7.18-3.1+deb13u1, libgmp-dev:arm64	2:6.3.0+dfsg-3, libssl-dev:arm64	3.5.10-1~deb13u1, uthash-dev:arm64	2.3.0-2</td></tr><tr><th scope="row">Rust</th><td class="left">rustc 1.101.0 (4fe83d837 2026-12-22)</td><td class="left">arena v0.0.0 (/app), base64 v0.23.1, chrono v0.4.46, csv v1.4.0, lru v0.19.3, num-bigint v0.5.1, regex v1.13.2, serde v1.0.230, serde_json v1.0.158, sha2 v0.11.3</td></tr><tr><th scope="row">Go</th><td class="left">go version go1.27.5 linux/arm64</td><td class="left">none</td></tr><tr><th scope="row">Zig</th><td class="left">0.17.1</td><td class="left">libpcre2-dev:arm64	10.46-1~deb13u3</td></tr><tr><th scope="row">Python (CPython)</th><td class="left">Python 3.15.3</td><td class="left">none</td></tr><tr><th scope="row">JavaScript (Bun)</th><td class="left">1.5.0</td><td class="left">papaparse	 5.7.2, tinyqueue   3.0.0</td></tr><tr><th scope="row">hd-lang</th><td class="left">hd 0.0.16</td><td class="left">none</td></tr><tr><th scope="row">Ruby (CRuby)</th><td class="left">ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [aarch64-linux]</td><td class="left">none</td></tr><tr><th scope="row">Ruby (YJIT)</th><td class="left">ruby 4.1.0 (2026-12-25 revision 149c31e378) +YJIT +PRISM [aarch64-linux]</td><td class="left">none</td></tr><tr><th scope="row">JavaScript (Node.js)</th><td class="left">v26.15.1</td><td class="left">papaparse	 5.7.2, tinyqueue   3.0.0</td></tr><tr><th scope="row">Python (PyPy)</th><td class="left">[PyPy 8.1.1 with GCC 14.2.1 20250110 (Red Hat 14.2.1-11)]</td><td class="left">none</td></tr><tr><th scope="row">Java</th><td class="left">openjdk version &quot;25.0.5.1&quot; 2026-11-17 LTS</td><td class="left">commons-codec-1.19.0.jar, commons-csv-1.14.1.jar, commons-io-2.20.0.jar, jackson-annotations-2.23.jar, jackson-core-2.23.1.jar, jackson-databind-2.23.1.jar, junit-platform-console-standalone-6.1.3.jar</td></tr></tbody></table></div>
+<h2 id="again">Run it yourself</h2>
+<pre>git clone https://github.com/CompilerBench/leaderboards
+cd leaderboards
+python3 arena.py verify
+python3 arena.py fight --docker --out my-season.json</pre>
+<p class="note"><code>verify</code> works out every published answer again. <code>fight</code> needs Docker and runs the programs of all entries.</p>
+</main>
+<footer><p>Code and data: <a href="https://github.com/CompilerBench/leaderboards" target="_blank" rel="noopener">github.com/CompilerBench/leaderboards</a>. The same season as a fighting game: <a href="../index.html">the arena</a>.</p></footer>
+<div id="tip" aria-hidden="true"></div>
+<script>
+(() => {
+  const root = document.documentElement
+  document.querySelector('#theme').onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+    root.dataset.theme = dark ? 'light' : 'dark'
+  }
+  const tip = document.querySelector('#tip')
+  const show = (el, x, y) => {
+    tip.textContent = el.dataset.tip
+    tip.classList.add('on')
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + 'px'
+    tip.style.top = (y + 18 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 12 : y + 18) + 'px'
+  }
+  addEventListener('pointermove', (e) => {
+    const el = e.target.closest?.('[data-tip]')
+    if (el) show(el, e.clientX, e.clientY)
+    else tip.classList.remove('on')
+  }, { passive: true })
+  addEventListener('scroll', () => tip.classList.remove('on'), { passive: true })
+  for (const table of document.querySelectorAll('.sortable')) {
+    const heads = [...table.tHead.rows[0].cells]
+    heads.forEach((th, i) => {
+      const button = th.querySelector('button')
+      if (button) button.onclick = () => {
+        heads.forEach((h) => h.removeAttribute('aria-sort'))
+        th.setAttribute('aria-sort', th.dataset.down ? 'descending' : 'ascending')
+        const value = (row) => Number(row.cells[i].dataset.v ?? Infinity) * (th.dataset.down ? -1 : 1)
+        table.tBodies[0].append(...[...table.tBodies[0].rows].sort((a, b) => value(a) - value(b)))
+      }
+    })
+  }
+})()
+</script>
+</body>
+</html>
