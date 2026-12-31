@@ -342,6 +342,11 @@ class MergeTests(unittest.TestCase):
 
     def test_every_language_has_its_workflow(self):
         self.assertFalse(ci.write(check=True))
+        # Everything a fight loads starts the checks of every language, and nothing else does.
+        loads = {"bench.py"}
+        while more := {f"{n}.py" for f in loads for line in re.findall(r"^from engine import (.+)$|^from engine\.(\w+) import", (bench.ROOT / "engine" / f).read_text(), re.M) for part in line for n in re.findall(r"\w+", part)} - loads:
+            loads |= more
+        self.assertEqual({f for f in ci.FIGHT if f.endswith(".py")}, loads)
 
 
 class PageTests(unittest.TestCase):
