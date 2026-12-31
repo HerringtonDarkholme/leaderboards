@@ -1,0 +1,8 @@
+packages: .
+semaphore: True
+
+package *
+  split-sections: True
+
+package arena
+  optimization: 2

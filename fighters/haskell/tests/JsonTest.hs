@@ -1,0 +1,12 @@
+module JsonTest (tests) where
+
+import Json
+import Test.HUnit
+
+tests :: Test
+tests =
+  "json" ~:
+    [ json 1 20 @?= 0xf791ede3
+    , json 9 20 @?= 0x3b2fa895
+    , json 2026 20 @?= 0x23ed4cba
+    ]

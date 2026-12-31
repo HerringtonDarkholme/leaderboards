@@ -1,0 +1,12 @@
+module CsvTest (tests) where
+
+import Csv
+import Test.HUnit
+
+tests :: Test
+tests =
+  "csv" ~:
+    [ csv 1 20 @?= 0x1ab336bb
+    , csv 9 20 @?= 0x0bbafe57
+    , csv 2026 20 @?= 0x17b9509d
+    ]

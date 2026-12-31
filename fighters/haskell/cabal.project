@@ -1,0 +1,7 @@
+packages: .
+semaphore: True
+tests: True
+optimization: False
+
+package *
+  optimization: False

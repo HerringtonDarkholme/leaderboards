@@ -1,0 +1,35 @@
+{
+  "name": "Haskell",
+  "url": "https://www.haskell.org/",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks and a garbage collector"
+  },
+  "skins": {
+    "ghc": {
+      "name": "GHC",
+      "how": "Compiled to machine code, with lazy evaluation and a garbage collector",
+      "tools": [
+        "ghc",
+        "cabal"
+      ],
+      "version": "ghc --version",
+      "says": "Glasgow Haskell",
+      "fetch": "cabal update && cabal build --builddir=/tmp/fetched --only-download all",
+      "packages": "find ~ -name '*.tar.gz' -path '*hackage*' -printf '%f\\n' | sed 's/.tar.gz$//' | grep -E '^(aeson|base64-bytestring|cassava|cryptohash-sha256|HUnit|lrucache|regex-tdfa|unordered-containers|vector)-[0-9]'",
+      "dev": {
+        "check": null,
+        "build": "cabal build --builddir=build/dev all",
+        "run": "cabal run -v0 --builddir=build/dev arena",
+        "test": "cabal test --builddir=build/dev"
+      },
+      "release": {
+        "build": "cabal install --project-file=release.project --builddir=build/release --installdir=build/release --install-method=copy --overwrite-policy=always",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

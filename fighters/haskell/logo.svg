@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Haskell logo, from https://wiki.haskell.org/Thompson-Wheeler_logo (drawing by Simple Icons, colours by Devicon)</title>
+<path fill="#463b63" d="M0 3.535L5.647 12 0 20.465h4.235L9.883 12 4.235 3.535z"/>
+<path fill="#5e5187" d="M5.647 3.535L11.294 12l-5.647 8.465h4.235l3.53-5.29 3.53 5.29h4.234L9.883 3.535z"/>
+<path fill="#904f8c" d="M14.588 8.473l1.883 2.822H24V8.473zM17.412 12.705l1.882 2.822H24v-2.822z"/>
+</svg>

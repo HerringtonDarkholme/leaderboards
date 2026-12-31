@@ -1,0 +1,12 @@
+module DigestTest (tests) where
+
+import Digest
+import Test.HUnit
+
+tests :: Test
+tests =
+  "digest" ~:
+    [ digest 1 100 3 @?= 0x096af1d8
+    , digest 9 100 3 @?= 0x26031f4c
+    , digest 2026 100 3 @?= 0xe3742221
+    ]

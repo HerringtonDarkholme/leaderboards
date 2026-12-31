@@ -1,0 +1,12 @@
+module MarkdownTest (tests) where
+
+import Markdown
+import Test.HUnit
+
+tests :: Test
+tests =
+  "markdown" ~:
+    [ markdown 1 40 @?= 0xadd0e289
+    , markdown 9 40 @?= 0xcea4829b
+    , markdown 2026 40 @?= 0x2030048c
+    ]

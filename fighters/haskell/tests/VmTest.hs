@@ -1,0 +1,12 @@
+module VmTest (tests) where
+
+import Vm
+import Test.HUnit
+
+tests :: Test
+tests =
+  "vm" ~:
+    [ vm 1 50 @?= 0xdda98940
+    , vm 9 50 @?= 0x7d1037e7
+    , vm 2026 50 @?= 0x65ab6881
+    ]

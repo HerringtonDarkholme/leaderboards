@@ -27,6 +27,8 @@ SYNTAX = {
     ".rb": (UNTYPED, rf"{QUOTED}|{TEXTS}|{PATTERN}"),
     **{end: (rf"\#\[.*?\]\#|{HASH}", rf'"""(?:[^"]|"(?!""))*"""|{QUOTED}|{LETTER}') for end in (".nim", ".nimble")},
     ".hd": (HASH, rf'"""(?:\\.|[^\\])*?"""|{QUOTED}|{LETTER}'),
+    ".hs": (r"\{-(?!\#).*?-\}|(?<![!#$%&*+./<=>?@\\^|~:-])--+(?![!#$%&*+./<=>?@\\^|~:-])[^\n]*", rf"(?<=\w)'+|{QUOTED}|{LETTER}"),
+    **{end: (r"(?m:^[ \t]*--[^\n]*)", QUOTED) for end in (".cabal", ".project")},
     **{end: (HASH, QUOTED) for end in (".toml", ".rbs", ".ini", ".clang-tidy")},
     "Steepfile": (HASH, rf"{QUOTED}|{TEXTS}"),
     "Makefile": (HASH, QUOTED),

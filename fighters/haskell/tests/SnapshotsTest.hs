@@ -1,0 +1,12 @@
+module SnapshotsTest (tests) where
+
+import Snapshots
+import Test.HUnit
+
+tests :: Test
+tests =
+  "snapshots" ~:
+    [ snapshots 1 50 @?= 0xe171b969
+    , snapshots 9 50 @?= 0x099ec980
+    , snapshots 2026 50 @?= 0x1c7081bd
+    ]

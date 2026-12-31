@@ -1,0 +1,76 @@
+{
+  "color": "#904f8c",
+  "tile": "#ffffff",
+  "entrance": "portal",
+  "victory": "levitate",
+  "defeat": "sit",
+  "moves": {
+    "lazy-punch": {
+      "name": "Lazy Punch",
+      "feature": "Nothing is worked out before it's needed",
+      "icon": "clock",
+      "script": "ponder dash uppercut glide",
+      "fx": ["countdown", "slowmo", "blast size=1.4 > stamp text=forced!"]
+    },
+    "monad-slam": {
+      "name": "Monad Slam",
+      "feature": "Monads put effects in the type",
+      "icon": "link",
+      "script": "charge leap slamdown hopback",
+      "fx": ["runes text=bind color=own", "chain color=own > shockwave + quake"]
+    },
+    "pattern-match": {
+      "name": "Pattern Match",
+      "feature": "Pattern matching on your own types",
+      "icon": "split",
+      "script": "flourish blink flurry blinkback",
+      "fx": ["grid color=own", "fork n=5 color=own > shatter"]
+    },
+    "type-class-act": {
+      "name": "Class Act",
+      "feature": "Type classes began here",
+      "icon": "generic",
+      "script": "whistle hurl",
+      "fx": ["spotlight at=them color=gold", "swarm n=40 > $boom"]
+    },
+    "pure-strike": {
+      "name": "Pure Strike",
+      "feature": "Pure functions have no side effects",
+      "icon": "gem",
+      "script": "levitate push",
+      "fx": ["aura color=white", "laser color=white size=1.4 > implode"]
+    },
+    "infinite-list": {
+      "name": "Infinite List",
+      "feature": "Lists without an end",
+      "icon": "loop",
+      "script": "bounce roll dropkick cartwheel",
+      "fx": ["orbit n=6 color=own", "stream color=own > bubbles + dizzy"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "I'll beat you when somebody needs the result.",
+      "It typechecked. The fight is a formality."
+    ],
+    "taunt": [
+      "A monad is just a monoid. You're just a thunk.",
+      "I could win now. Or lazily, later."
+    ],
+    "hit": [
+      "That punch had a type signature.",
+      "Evaluated. To normal form."
+    ],
+    "hurt": [
+      "That was a side effect!"
+    ],
+    "win": [
+      "Pure win. Nothing else in the room changed.",
+      "Q.E.D."
+    ],
+    "lose": [
+      "Undefined. I knew I left one in there.",
+      "Non-exhaustive patterns. You were the missing case."
+    ]
+  }
+}
