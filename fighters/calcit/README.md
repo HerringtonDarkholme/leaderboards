@@ -1,6 +1,6 @@
 # Calcit (WASI)
 
-Calcit (`0.84.1`) fighter targeting WASI 0.3 WebAssembly, AOT-compiled with Wasmtime.
+Calcit (`0.85.0`) fighter targeting WASI 0.3 WebAssembly, AOT-compiled with Wasmtime.
 
 All source files in this directory are native Calcit Snapshots (`.cirru`) with declared `:schema` annotations and immutable data structures.
 
