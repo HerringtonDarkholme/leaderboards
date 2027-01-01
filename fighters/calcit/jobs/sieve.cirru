@@ -90,7 +90,7 @@
                         t6 $ scan-word w6 (+ lo 384) top t5
                       scan-word w7 (+ lo 448) top t6
                     let
-                        p $ .unwrap-or (.get primes pi) 3
+                        p $ .get-or primes pi 3
                         start $ first-odd-mult p lo
                       if (>= start hi)
                         recur (+ pi 1) 0 0 w0 w1 w2 w3 w4 w5 w6 w7
