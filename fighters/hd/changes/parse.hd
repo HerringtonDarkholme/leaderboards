@@ -8,7 +8,7 @@ fn sheet(dice: &mut Dice, terms: u32) -> string:
     let open: usize = 0
     for i in 0..terms:
         if i > 0:
-            text.push(SIGNS[usize(dice.roll() >> 28 & 3)])
+            text.push(SIGNS[dice.roll() >> 28 & 3])
         if dice.roll() >> 30 == 0 && open < 8:
             text.push("(")
             open += 1
@@ -37,16 +37,16 @@ impl Parser:
 
     fn factor(&mut self) -> u32?:
         if self.take('x'):
-            return .Some(self.x)
+            return self.x
         if self.take('('):
             value := self.expression()?
             self.take(')')
-            return .Some(value)
+            return value
         let value: u32 = 0
         while self.text[self.at].is_ascii_digit():
             value = value * 10 + self.text[self.at].to_u32() - '0'.to_u32()
             self.at += 1
-        .Some(value)
+        value
 
     # Nothing means something was divided by zero.
     fn term(&mut self) -> u32?:
@@ -57,7 +57,7 @@ impl Parser:
             else if self.take('/'):
                 value = value.checked_div(self.factor()?)?
             else:
-                return .Some(value)
+                return value
 
     fn expression(&mut self) -> u32?:
         let value = self.term()?
@@ -67,7 +67,7 @@ impl Parser:
             else if self.take('-'):
                 value = value.wrapping_sub(self.term()?)
             else:
-                return .Some(value)
+                return value
 
 pub fn run(seed: u32, terms: u32, rounds: u32) -> u32:
     let mut dice = Dice(seed)

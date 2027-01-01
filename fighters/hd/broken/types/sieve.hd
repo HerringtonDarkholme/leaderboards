@@ -5,10 +5,10 @@ pub fn run(seed: u32, n: u32) -> u32:
     let mut crossed = List::filled(usize(top + 1), false)
     let mut primes: List[u32] = []
     for i in 2..top + 1:
-        if !crossed[usize(i)]:
+        if !crossed[i]:
             primes.push(i)
             let k = i * i
             while k <= top:
-                crossed[usize(k)] = true
+                crossed[k] = true
                 k += i
     fold(primes)

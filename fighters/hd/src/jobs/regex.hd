@@ -11,7 +11,7 @@ fn piece(dice: &mut Dice) -> string:
     if kind == 3:
         return name
     host := dice.word()
-    "$name@$host.${(if kind == 2: "xyz" else: ENDINGS[usize(dice.roll() % 3)])}"
+    "$name@$host.${(if kind == 2: "xyz" else: ENDINGS[dice.roll() % 3])}"
 
 pub fn run(seed: u32, n: u32) -> u32:
     let mut dice = Dice(seed)

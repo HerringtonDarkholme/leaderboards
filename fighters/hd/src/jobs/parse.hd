@@ -8,7 +8,7 @@ fn sheet(dice: &mut Dice, terms: u32) -> string:
     let open: usize = 0
     for i in 0..terms:
         if i > 0:
-            text.push(SIGNS[usize(dice.roll() >> 28 & 3)])
+            text.push(SIGNS[dice.roll() >> 28 & 3])
         if dice.roll() >> 30 == 0 && open < 8:
             text.push("(")
             open += 1

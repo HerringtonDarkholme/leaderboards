@@ -10,7 +10,7 @@ struct Body:
     mass: f64
 
 impl Body:
-    fn pull(&mut self, b: &mut Body) -> void:
+    fn pull(&mut self, b: &mut Body):
         x := self.x - b.x
         y := self.y - b.y
         z := self.z - b.z
@@ -25,7 +25,7 @@ impl Body:
         b.vy += y * q
         b.vz += z * q
 
-    fn move(&mut self) -> void:
+    fn move(&mut self):
         self.x += self.vx * 0.01
         self.y += self.vy * 0.01
         self.z += self.vz * 0.01

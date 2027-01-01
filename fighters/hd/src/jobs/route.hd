@@ -8,7 +8,7 @@ pub fn run(seed: u32, n: u32) -> u32:
     let mut roads: List[List[(u32, u32)]] = []
     for i in 0..n:
         roads.push([for _ in 0..4 => (dice.roll() % n, 1 + (dice.roll() >> 24))])
-        roads[usize(i)].push(((i + 1) % n, 200))
+        roads[i].push(((i + 1) % n, 200))
     let mut best = List::filled(usize(n), u32::max_value())
     best[0] = 0
     let mut queue: Heap[Reverse[(u32, u32)]] = Heap::new()
@@ -16,10 +16,10 @@ pub fn run(seed: u32, n: u32) -> u32:
     while true:
         let .Some(Reverse { value: (far, at) }) = queue.pop() else:
             break
-        if far > best[usize(at)]:
+        if far > best[at]:
             continue
-        for (to, cost) in &roads[usize(at)]:
-            if far + cost < best[usize(to)]:
-                best[usize(to)] = far + cost
+        for (to, cost) in &roads[at]:
+            if far + cost < best[to]:
+                best[to] = far + cost
                 queue.push(Reverse { value: (far + cost, to) })
     fold(best)

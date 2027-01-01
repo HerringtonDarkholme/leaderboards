@@ -47,5 +47,5 @@ pub fn run(seed: u32, steps: u32) -> u32:
     all := [for _ in 0..1024 => shape(dice.roll())]
     let x = u32(dice)
     for _ in 0..steps:
-        x = after(x) ^ all[usize(x >> 12 & 1023)].hit(x)
+        x = after(x) ^ all[x >> 12 & 1023].hit(x)
     all.iter().fold(x, fn(x, shape): x.wrapping_mul(33).wrapping_add(shape.hit(1)))

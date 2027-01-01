@@ -8,7 +8,7 @@ fn make(depth: u32, value: u32) -> *Node:
     x := after(value)
     box(
         Node {
-            children: if depth == 0: .None else: .Some((make(depth - 1, x), make(depth - 1, x.wrapping_add(1)))),
+            children: if depth == 0: .None else: (make(depth - 1, x), make(depth - 1, x.wrapping_add(1))),
             value,
         }
     )
