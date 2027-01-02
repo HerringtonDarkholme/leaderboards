@@ -60,7 +60,8 @@ It needs two stages per skin, and each has to be written as `FROM something AS n
 - `<skin>-app` has only what it takes to run what you ship.
 
 CI runs on 64 bit ARM Linux, so every image and download has to exist for `arm64`. The empty
-Debian that everybody is compared with is `debian:trixie-slim`. After `fetch`, there is no network.
+Debian that everybody is compared with is `debian:trixie-slim`. If you need git, install `git` and
+`ca-certificates` in your `-dev` stage: they are not counted there. After `fetch`, there is no network.
 
 ## Source files
 

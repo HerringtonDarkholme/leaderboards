@@ -22,7 +22,7 @@
 "axis.disk": "Platte",
 "axis.disk.belt": "Kleinster Fußabdruck",
 "axis.disk.win": "{times} kleiner auf der Platte",
-"axis.disk.about": "Alles, was du zum Ausführen auslieferst, und alles, was du zum Entwickeln installierst. Gemessen ab demselben leeren Linux.",
+"axis.disk.about": "Alles, was du zum Ausführen auslieferst, und alles, was du zum Entwickeln installierst. Gemessen ab demselben leeren Linux. Git zählt nicht.",
 "part.size": "Größe",
 "part.boilerplate": "Boilerplate",
 "part.change": "Änderung",

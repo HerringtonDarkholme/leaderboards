@@ -22,7 +22,7 @@
 "axis.disk": "磁盘",
 "axis.disk.belt": "占地最小",
 "axis.disk.win": "磁盘占用小 {times}",
-"axis.disk.about": "运行时要带上的一切，加上开发时要装的一切。都从同一个空的 Linux 开始量。",
+"axis.disk.about": "运行时要带上的一切，加上开发时要装的一切。都从同一个空的 Linux 开始量。Git 不算。",
 "part.size": "体积",
 "part.boilerplate": "样板代码",
 "part.change": "改动",

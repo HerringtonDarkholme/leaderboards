@@ -14,6 +14,8 @@ import uuid
 
 ENGINE = Path(__file__).parent
 BASE = "debian:trixie-slim"
+# A programmer has git, whatever the language. So it is there before the disk is measured, with the certificates it needs for HTTPS.
+DESK = f"FROM {BASE}\nRUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*\n"
 
 
 def run(argv, **more):
@@ -166,8 +168,14 @@ def extra(files, empty):
     return {path: size - empty.get(path, 0) for path, size in files.items() if size > empty.get(path, 0)}
 
 
-def empty_disk():
-    return listing(must(["docker", "run", "--rm", BASE, "sh", "-c", LIST]))
+def empty_disk(image=BASE):
+    return listing(must(["docker", "run", "--rm", image, "sh", "-c", LIST]))
+
+
+def desk_disk():
+    """The empty image with git. Nobody pays for these files when they work on a program."""
+    must(["docker", "build", "--pull", "-t", "arena/desk", "-"], input=DESK)
+    return empty_disk("arena/desk")
 
 
 def compile_clock(share, container):

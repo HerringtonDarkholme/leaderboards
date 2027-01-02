@@ -22,7 +22,7 @@
 "axis.disk": "Disco",
 "axis.disk.belt": "Menor pegada",
 "axis.disk.win": "{times} menor no disco",
-"axis.disk.about": "Tudo o que você entrega para rodar e tudo o que instala para desenvolver. Medido a partir do mesmo Linux vazio.",
+"axis.disk.about": "Tudo o que você entrega para rodar e tudo o que instala para desenvolver. Medido a partir do mesmo Linux vazio. O Git não conta.",
 "part.size": "Tamanho",
 "part.boilerplate": "Código repetido",
 "part.change": "Mudança",

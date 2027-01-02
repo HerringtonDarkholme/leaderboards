@@ -22,7 +22,7 @@
 "axis.disk": "디스크",
 "axis.disk.belt": "가장 작은 발자국",
 "axis.disk.win": "디스크를 {times} 적게 쓴다",
-"axis.disk.about": "실행하려고 배포하는 모든 것, 개발하려고 설치하는 모든 것. 똑같이 텅 빈 리눅스에서 잰다.",
+"axis.disk.about": "실행하려고 배포하는 모든 것, 개발하려고 설치하는 모든 것. 똑같이 텅 빈 리눅스에서 잰다. Git은 빼 준다.",
 "part.size": "크기",
 "part.boilerplate": "상용구",
 "part.change": "변경",

@@ -22,7 +22,7 @@
 "axis.disk": "Disk",
 "axis.disk.belt": "Smallest footprint",
 "axis.disk.win": "{times} smaller on disk",
-"axis.disk.about": "Everything you ship to run it, and everything you install to work on it. Measured from the same empty Linux.",
+"axis.disk.about": "Everything you ship to run it, and everything you install to work on it. Measured from the same empty Linux. Git is not counted.",
 "part.size": "Size",
 "part.boilerplate": "Boilerplate",
 "part.change": "Change",

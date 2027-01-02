@@ -350,11 +350,11 @@ class Fighter:
         self.ask(self.dev, ["sh", "-c", command], oracle.CHANGE_QUESTIONS, answer=lambda q, said: said == oracle.changed(q))
 
     def disk(self):
-        """[the app itself, what it needs to run, the whole workshop], beyond the empty image."""
+        """[the app itself, what it needs to run, the whole workshop]. The first two beyond the empty image, the workshop beyond that image with git."""
         if not self.container:
             return None
         empty = place.empty_disk()
-        workshop = sum(place.extra(self.dev.disk(), empty).values())
+        workshop = sum(place.extra(self.dev.disk(), place.desk_disk()).values())
         parcel = self.root / "parcel"
         parcel.mkdir()
         for path in self.card["ships"]:

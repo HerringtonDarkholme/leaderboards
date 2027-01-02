@@ -22,7 +22,7 @@
 "axis.disk": "Disco",
 "axis.disk.belt": "Huella más pequeña",
 "axis.disk.win": "{times} más pequeño en disco",
-"axis.disk.about": "Todo lo que entregas para ejecutarlo y todo lo que instalas para desarrollarlo. Medido desde el mismo Linux vacío.",
+"axis.disk.about": "Todo lo que entregas para ejecutarlo y todo lo que instalas para desarrollarlo. Medido desde el mismo Linux vacío. Git no cuenta.",
 "part.size": "Tamaño",
 "part.boilerplate": "Código repetido",
 "part.change": "Cambio",

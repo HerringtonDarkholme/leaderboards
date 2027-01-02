@@ -300,7 +300,7 @@ def method(measured):
             ("Startup", "From starting the process to its first tiny answer, and the memory it holds then."),
             ("Peak speed", "Each job is asked again for at least one second. The reading is the median of the second half, timed from outside the process, so a JIT gets its warm-up."),
             ("Memory", "The most each job needed beyond a program that just started."),
-            ("Disk", "What the program and its toolchain add to the same empty Debian image."),
+            ("Disk", "What the program adds to the same empty Debian image, and what its toolchain adds to that image with git."),
             ("Order", ("Every language had a machine of its own, all with the same processor and system. There, one run at a time: every round runs all of its implementations in a new shuffled order, and every second round runs it backwards. "
                        "A language is measured again when its programs change, so the dates differ: see <a href=\"#setup\">Versions</a>. " + yardstick(measured) + "How busy a shared machine was can still differ, so gaps of a few percent between languages mean little."
                        if measured.get("parts") else "One run at a time. Every round runs everybody in a new shuffled order, and every second round runs it backwards.")),

@@ -22,7 +22,7 @@
 "axis.disk": "Disque",
 "axis.disk.belt": "Plus petite empreinte",
 "axis.disk.win": "{times} plus petit sur le disque",
-"axis.disk.about": "Tout ce que tu livres pour l'exécuter, et tout ce que tu installes pour le développer. Mesuré depuis le même Linux vide.",
+"axis.disk.about": "Tout ce que tu livres pour l'exécuter, et tout ce que tu installes pour le développer. Mesuré depuis le même Linux vide. Git ne compte pas.",
 "part.size": "Taille",
 "part.boilerplate": "Code répétitif",
 "part.change": "Changement",

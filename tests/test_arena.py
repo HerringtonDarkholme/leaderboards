@@ -182,6 +182,19 @@ class CardTests(unittest.TestCase):
         full = place.listing("1 12 /etc/a\0002 5 /var/log\0003 100 /app/x\0003 100 /app/same file\000")
         self.assertEqual(place.extra(full, empty), {"/etc/a": 2, "/app/x": 100})
 
+    def test_git_is_there_before_the_workshop_is_measured(self):
+        asked = []
+        def docker(argv, **more):
+            asked.append((argv, more.get("input")))
+            return "1 10 /etc/a\0002 90 /usr/bin/git\000" if argv[1] == "run" else ""
+        with mock.patch.object(place, "must", docker):
+            desk = place.desk_disk()
+        (built, recipe), (ran, _) = asked
+        self.assertIn(f"FROM {place.BASE}\n", recipe)
+        self.assertRegex(recipe, r"apt-get install .*\bgit\b")
+        self.assertIn(built[built.index("-t") + 1], ran)
+        self.assertEqual(place.extra({"/etc/a": 10, "/usr/bin/git": 90, "/usr/bin/cc": 40}, desk), {"/usr/bin/cc": 40})
+
     def test_nobody_always_goes_first(self):
         cards = bench.order(list("abcdef"), 10)
         self.assertEqual(cards[0], cards[1][::-1])

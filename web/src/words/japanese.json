@@ -22,7 +22,7 @@
 "axis.disk": "ディスク",
 "axis.disk.belt": "最小の足跡",
 "axis.disk.win": "ディスクが{times}小さい",
-"axis.disk.about": "動かすために配るものすべてと、開発のために入れるものすべて。同じ空のLinuxから測る。",
+"axis.disk.about": "動かすために配るものすべてと、開発のために入れるものすべて。同じ空のLinuxから測る。Gitは数えない。",
 "part.size": "サイズ",
 "part.boilerplate": "お決まりのコード",
 "part.change": "変更",

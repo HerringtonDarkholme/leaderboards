@@ -48,7 +48,8 @@ Lower is better in all of them. Each one exists for every language, compiled or 
 | | **To work on it**: toolchain, packages and caches |
 
 Compile time is part of the dev loop, so nobody needs a compiler to be measured.
-Disk is every file that an image has and the same empty Debian doesn't, plus what grew. Numbers from outside
+Disk is every file that an image has and the same empty Debian doesn't, plus what grew. For **To work on it**
+that Debian has git and the root certificates too, because programmers have git whatever the language. Numbers from outside
 Docker has no Disk numbers, and that round is nobody's.
 
 ### How the dev loop works
